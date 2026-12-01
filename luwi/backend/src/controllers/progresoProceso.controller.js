@@ -13,15 +13,14 @@ const mismo = (a, b) => a != null && b != null && String(a) === String(b);
 
 // ¿Puede este usuario ver el proceso?
 //   ADMIN: cualquiera.
-//   RRHH: solo procesos de su empresa (una cuenta RRHH antigua sin empresa ve todos, por compatibilidad).
+//   RRHH y ADMIN-EMPRESA: solo procesos de su empresa (sin empresa no ven ninguno).
 //   POSTULANTE: solo el suyo.
 async function puedeVer(perfil, proceso) {
   if (perfil.role === "ADMIN") return true;
-  if (perfil.role === "RRHH")
-    return (
-      !perfil.empresa ||
-      mismo(perfil.empresa, proceso.empresa?._id ?? proceso.empresa)
-    );
+  if (perfil.role === "RRHH" || perfil.role === "ADMIN-EMPRESA") {
+    const empresa = perfil.empresa?._id ?? perfil.empresa;
+    return Boolean(empresa) && mismo(empresa, proceso.empresa?._id ?? proceso.empresa);
+  }
   if (perfil.role === "POSTULANTE") {
     const candidatoId =
       perfil.candidato ??

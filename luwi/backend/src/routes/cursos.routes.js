@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth, requireRol } from "../middlewares/auth.middleware.js";
+import { requireAuth } from "../middlewares/auth.middleware.js";
 import { validateSchema } from "../middlewares/validate.middleware.js";
 import {
   cursoValidator,
