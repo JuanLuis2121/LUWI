@@ -1,10 +1,52 @@
 import mongoose from "mongoose";
+import { TIPOS_EVALUACION } from "./Evaluacion.js";
 
 export const ESTADOS_INTENTO = ["EN_CURSO", "FINALIZADO"];
 export const RESULTADOS = ["APROBADO", "REPROBADO"];
 
 // Máximo de intentos por evaluación en cada asignación (acordado con el equipo)
 export const MAX_INTENTOS = 2;
+
+// Nivel por competencia (BD-2 / IA-2). Lo calculan las reglas, no la IA:
+//   80 % o más -> DOMINA, de 50 % a 79 % -> PARCIAL, menos de 50 % -> BRECHA.
+export const NIVELES_COMPETENCIA = ["DOMINA", "PARCIAL", "BRECHA"];
+export const UMBRAL_DOMINA = 80;
+export const UMBRAL_PARCIAL = 50;
+
+export const nivelPorPorcentaje = (porcentaje) => {
+  if (porcentaje >= UMBRAL_DOMINA) return "DOMINA";
+  if (porcentaje >= UMBRAL_PARCIAL) return "PARCIAL";
+  return "BRECHA";
+};
+
+// Resultado de una competencia dentro de un intento de evaluación previa.
+// porcentaje y nivel se recalculan siempre a partir de correctas/total, así
+// el resultado es el mismo sin importar quién lo guarde.
+const resultadoCompetenciaSchema = new mongoose.Schema(
+  {
+    competencia: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Competencia",
+      required: true,
+    },
+    // Copia del nombre, para mostrar el resultado aunque luego se edite el catálogo
+    nombre: { type: String, trim: true },
+    correctas: { type: Number, required: true, min: 0 },
+    total: { type: Number, required: true, min: 1 },
+    porcentaje: { type: Number, min: 0, max: 100 },
+    nivel: { type: String, enum: NIVELES_COMPETENCIA },
+  },
+  { _id: false }
+);
+
+resultadoCompetenciaSchema.pre("validate", function () {
+  if (this.correctas > this.total) {
+    this.invalidate("correctas", "Las respuestas correctas no pueden superar el total.");
+    return;
+  }
+  this.porcentaje = Math.round((this.correctas / this.total) * 10000) / 100;
+  this.nivel = nivelPorPorcentaje(this.porcentaje);
+});
 
 // Respuesta a una pregunta. "pregunta" es el _id de la pregunta dentro de
 // Evaluacion.preguntas. esCorrecta y puntosObtenidos los calcula el servidor.
@@ -30,22 +72,35 @@ const intentoEvaluacionSchema = new mongoose.Schema(
       ref: "Evaluacion",
       required: true,
     },
-    // Curso original (para consultar resultados por curso)
+    // Copia del tipo de la evaluación. Los intentos de una evaluación PREVIA
+    // no pertenecen a ningún curso ni asignación.
+    tipo: {
+      type: String,
+      enum: TIPOS_EVALUACION,
+      default: "CURSO",
+    },
+    // Curso original (para consultar resultados por curso). Solo en CURSO.
     curso: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Curso",
-      required: true,
+      required: function () {
+        return this.tipo !== "PREVIA";
+      },
     },
-    // Misma estructura que ProgresoUnidad
+    // Misma estructura que ProgresoUnidad. Solo en CURSO.
     asignacion: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "AsignacionRuta",
-      required: true,
+      required: function () {
+        return this.tipo !== "PREVIA";
+      },
     },
-    // _id del curso dentro de AsignacionRuta.cursos
+    // _id del curso dentro de AsignacionRuta.cursos. Solo en CURSO.
     cursoAsignadoId: {
       type: mongoose.Schema.Types.ObjectId,
-      required: true,
+      required: function () {
+        return this.tipo !== "PREVIA";
+      },
     },
     proceso: {
       type: mongoose.Schema.Types.ObjectId,
@@ -88,6 +143,11 @@ const intentoEvaluacionSchema = new mongoose.Schema(
     calificacion: { type: Number, min: 0, max: 100 },
     resultado: { type: String, enum: RESULTADOS },
 
+    // Solo en PREVIA: resultado por competencia (lo calcula el servidor al
+    // enviar las respuestas) y el resumen que redacta la IA (o las reglas).
+    resultadoPorCompetencia: { type: [resultadoCompetenciaSchema], default: [] },
+    resumenIA: { type: String, trim: true, maxlength: 5000, default: "" },
+
     fechaInicio: { type: Date, default: Date.now },
     fechaFinalizacion: { type: Date },
   },
@@ -98,6 +158,14 @@ intentoEvaluacionSchema.pre("validate", function () {
   const ids = this.respuestas.map((r) => String(r.pregunta));
   if (new Set(ids).size !== ids.length) {
     this.invalidate("respuestas", "No puede haber dos respuestas para la misma pregunta.");
+  }
+
+  const comps = this.resultadoPorCompetencia.map((r) => String(r.competencia));
+  if (new Set(comps).size !== comps.length) {
+    this.invalidate(
+      "resultadoPorCompetencia",
+      "No puede haber dos resultados para la misma competencia."
+    );
   }
 
   if (this.estado === "FINALIZADO") {
