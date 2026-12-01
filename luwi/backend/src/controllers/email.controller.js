@@ -5,6 +5,8 @@ import Invitacion from "../models/Invitacion.js";
 import crypto from "node:crypto";
 import { enviarCorreoActivacion } from "../services/email.service.js";
 import Empresa from "../models/Empresa.js";
+import { perteneceAEmpresa } from "../middlewares/auth.middleware.js";
+import { enlaceDeActivacion } from "../services/invitacion.service.js";
 
 const crearInvitacionPersonal = async (req, res, { empresaId, rol }) => {
   const { correo } = req.body;
@@ -88,9 +90,12 @@ const crearInvitacionPersonal = async (req, res, { empresaId, rol }) => {
     } catch (error) {
       console.error("Error al enviar la invitación:", error);
 
+      // Plan B: se devuelve el enlace para copiarlo y hacérselo llegar.
       return res.status(201).json({
-        message: "La cuenta quedó pendiente, pero el correo no se pudo enviar.",
+        message: "La cuenta quedó pendiente, pero el correo no se pudo enviar. Copia el enlace de activación.",
         correoEnviado: false,
+        enlaceActivacion: enlaceDeActivacion(token),
+        expiraEn,
       });
     }
 
@@ -128,3 +133,19 @@ export const invitarRRHH = (req, res) =>
     empresaId: req.user.empresa?._id,
     rol: "RRHH",
   });
+
+// POST /api/empresas/:id/invitaciones/rrhh  (BE-3)
+// El ADMIN general invita a RR. HH. de cualquier empresa;
+// ADMIN-EMPRESA solo puede invitar en la suya.
+export const invitarRRHHEnEmpresa = (req, res) => {
+  if (!perteneceAEmpresa(req.user, req.params.id)) {
+    return res.status(403).json({
+      message: "Solo puedes invitar usuarios a tu propia empresa.",
+    });
+  }
+
+  return crearInvitacionPersonal(req, res, {
+    empresaId: req.params.id,
+    rol: "RRHH",
+  });
+};

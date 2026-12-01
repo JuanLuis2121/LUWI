@@ -1,5 +1,6 @@
 import Puesto from "../models/Puesto.js";
 import Empresa from "../models/Empresa.js";
+import Competencia from "../models/Competencia.js";
 import mongoose from "mongoose";
 
 const ROLES_GESTION = ["ADMIN-EMPRESA", "RRHH"];
@@ -34,6 +35,24 @@ const responderError = (res, error, message) => {
   return res.status(500).json({ message });
 };
 
+// Comprueba que las competencias existan y estén activas (BE-6).
+// Devuelve null si son válidas o un mensaje de error.
+const validarCompetencias = async (competencias) => {
+  if (competencias === undefined) return null;
+  if (competencias.length === 0) return null;
+
+  const activas = await Competencia.countDocuments({
+    _id: { $in: competencias },
+    estado: "ACTIVA",
+  });
+
+  return activas === competencias.length
+    ? null
+    : "Una o más competencias no existen o están desactivadas.";
+};
+
+const POBLAR_COMPETENCIAS = { path: "competencias", select: "nombre categoria estado" };
+
 // LISTAR PUESTOS
 export const getPuestos = async (req, res) => {
   try {
@@ -56,7 +75,9 @@ export const getPuestos = async (req, res) => {
       if (!filtro) return;
     }
 
-    const puestos = await Puesto.find(filtro).populate("empresa", "-password");
+    const puestos = await Puesto.find(filtro)
+      .populate("empresa", "-password")
+      .populate(POBLAR_COMPETENCIAS);
     return res.status(200).json(puestos);
   } catch (error) {
     return responderError(res, error, "Error al consultar los puestos.");
@@ -66,7 +87,8 @@ export const getPuestos = async (req, res) => {
 // CONSULTAR UN PUESTO DE SU EMPRESA
 export const getPuesto = async (req, res) => {
   try {
-    const filtro = filtrarEmpresa(req, res);
+    // El ADMIN general puede consultar cualquier puesto.
+    const filtro = req.user?.role === "ADMIN" ? {} : filtrarEmpresa(req, res);
     if (!filtro) return;
 
     const { id } = req.params;
@@ -75,10 +97,9 @@ export const getPuesto = async (req, res) => {
       return res.status(400).json({ message: "ID de puesto inválido." });
     }
 
-    const puesto = await Puesto.findOne({ _id: id, ...filtro }).populate(
-      "empresa",
-      "-password",
-    );
+    const puesto = await Puesto.findOne({ _id: id, ...filtro })
+      .populate("empresa", "-password")
+      .populate(POBLAR_COMPETENCIAS);
 
     if (!puesto) {
       return res.status(404).json({ message: "Puesto no encontrado." });
@@ -96,7 +117,8 @@ export const createPuesto = async (req, res) => {
     const filtro = filtrarEmpresa(req, res);
     if (!filtro) return;
 
-    const { titulo, empresa, descripcion, requisitos } = req.body ?? {};
+    const { titulo, empresa, descripcion, requisitos, competencias } =
+      req.body ?? {};
 
     if (!validarEmpresaSolicitada(empresa, filtro.empresa)) {
       return res.status(403).json({
@@ -104,9 +126,22 @@ export const createPuesto = async (req, res) => {
       });
     }
 
+    const errorCompetencias = await validarCompetencias(competencias);
+    if (errorCompetencias) {
+      return res.status(400).json({ message: errorCompetencias });
+    }
+
     const puesto = await mongoose.connection.transaction(async (session) => {
       const [nuevoPuesto] = await Puesto.create(
-        [{ titulo, empresa: filtro.empresa, descripcion, requisitos }],
+        [
+          {
+            titulo,
+            empresa: filtro.empresa,
+            descripcion,
+            requisitos,
+            competencias: competencias ?? [],
+          },
+        ],
         { session },
       );
 
@@ -122,6 +157,8 @@ export const createPuesto = async (req, res) => {
 
       return nuevoPuesto;
     });
+
+    await puesto.populate(POBLAR_COMPETENCIAS);
 
     return res.status(201).json({
       message: "Puesto creado correctamente.",
@@ -144,7 +181,8 @@ export const updatePuesto = async (req, res) => {
       return res.status(400).json({ message: "ID de puesto inválido." });
     }
 
-    const { titulo, empresa, descripcion, requisitos } = req.body ?? {};
+    const { titulo, empresa, descripcion, requisitos, competencias } =
+      req.body ?? {};
 
     if (!validarEmpresaSolicitada(empresa, filtro.empresa)) {
       return res.status(403).json({
@@ -152,10 +190,16 @@ export const updatePuesto = async (req, res) => {
       });
     }
 
+    const errorCompetencias = await validarCompetencias(competencias);
+    if (errorCompetencias) {
+      return res.status(400).json({ message: errorCompetencias });
+    }
+
     const cambios = {};
     if (titulo !== undefined) cambios.titulo = titulo;
     if (descripcion !== undefined) cambios.descripcion = descripcion;
     if (requisitos !== undefined) cambios.requisitos = requisitos;
+    if (competencias !== undefined) cambios.competencias = competencias;
 
     if (Object.keys(cambios).length === 0) {
       return res
@@ -167,7 +211,9 @@ export const updatePuesto = async (req, res) => {
       { _id: id, ...filtro },
       { $set: cambios },
       { new: true, runValidators: true },
-    ).populate("empresa", "-password");
+    )
+      .populate("empresa", "-password")
+      .populate(POBLAR_COMPETENCIAS);
 
     if (!puesto) {
       return res.status(404).json({ message: "Puesto no encontrado." });

@@ -14,7 +14,9 @@ import {
 import { validateSchema } from "../middlewares/validate.middleware.js";
 import { enviarRespuestasValidator } from "../validators/evaluacion.validator.js";
 
-import { soloPostulante } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
+
+const soloPostulante = permitir("miFormacion", "ver");
 
 // Formación del postulante. El controlador verifica que el usuario sea POSTULANTE,
 // que la asignación sea suya, que el proceso esté activo y que el curso esté habilitado.

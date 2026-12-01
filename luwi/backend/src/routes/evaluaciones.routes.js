@@ -19,7 +19,9 @@ import {
   retirarPregunta,
 } from "../controllers/evaluaciones.controller.js";
 
-import { adminAdminEmpresaORRHH as todosPuedenGestionar } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
+
+const todosPuedenGestionar = permitir("evaluaciones", "gestionar");
 // Administración de evaluaciones (entrega 5). El postulante las realiza desde /api/mi-formacion.
 // Permisos por curso en el controlador: RRHH/ADMIN-EMPRESA gestionan las de cursos de su empresa;
 // ADMIN gestiona todas; los cursos globales solo los gestiona ADMIN.

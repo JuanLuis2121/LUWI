@@ -9,16 +9,16 @@ import {
   obtenerOpciones,
 } from "../controllers/rutasAprendizaje.controller.js";
 
-import { adminORRHH as gestionarRutas } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
 const router = Router();
 
-router.use(requireAuth, gestionarRutas);
+router.use(requireAuth);
 
-router.get("/opciones", obtenerOpciones);
-router.get("/", listarRutas);
-router.get("/:id", obtenerRuta);
-router.post("/", crearRuta);
-router.put("/:id", actualizarRuta);
-router.delete("/:id", eliminarRuta);
+router.get("/opciones", permitir("rutas", "ver"), obtenerOpciones);
+router.get("/", permitir("rutas", "ver"), listarRutas);
+router.get("/:id", permitir("rutas", "ver"), obtenerRuta);
+router.post("/", permitir("rutas", "gestionar"), crearRuta);
+router.put("/:id", permitir("rutas", "gestionar"), actualizarRuta);
+router.delete("/:id", permitir("rutas", "gestionar"), eliminarRuta);
 
 export default router;

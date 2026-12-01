@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../middlewares/auth.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
 import {
   listarProgreso,
   progresoDelCandidato,
@@ -10,7 +11,9 @@ import {
 
 const router = Router();
 
-router.use(requireAuth);
+// API antigua de progreso (BE-11): solo el personal puede consultarla o cambiarla.
+// El postulante usa /api/mi-formacion, que valida que los datos sean suyos.
+router.use(requireAuth, permitir("progreso", "ver"));
 
 // Consultas por candidato (van antes de "/:id" para que no se confundan)
 router.get("/candidato/:candidatoId", progresoDelCandidato);

@@ -9,10 +9,10 @@ import {
 import { validateSchema } from "../middlewares/validate.middleware.js";
 import { puestoSchema } from "../validators/puesto.validator.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
-import { adminORRHH as gestionarPuestos } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
 const router = Router();
 
-router.use(requireAuth, gestionarPuestos); // Todas las rutas requieren autenticación y rol RRHH
+router.use(requireAuth); // Permisos por acción según la matriz (BE-4)
 /**
  * @swagger
  * tags:
@@ -37,7 +37,7 @@ router.use(requireAuth, gestionarPuestos); // Todas las rutas requieren autentic
  *       500:
  *         description: Error interno del servidor
  */
-router.get("/", getPuestos);
+router.get("/", permitir("puestos", "ver"), getPuestos);
 /**
  * @swagger
  * /api/puestos/{id}:
@@ -63,7 +63,7 @@ router.get("/", getPuestos);
  *       404:
  *         description: Puesto no encontrado
  */
-router.get("/:id", getPuesto);
+router.get("/:id", permitir("puestos", "ver"), getPuesto);
 /**
  * @swagger
  * /api/puestos:
@@ -96,7 +96,7 @@ router.get("/:id", getPuesto);
  *       401:
  *         description: No autorizado
  */
-router.post("/", validateSchema(puestoSchema), createPuesto);
+router.post("/", permitir("puestos", "gestionar"), validateSchema(puestoSchema), createPuesto);
 /**
  * @swagger
  * /api/puestos/{id}:
@@ -141,7 +141,7 @@ router.post("/", validateSchema(puestoSchema), createPuesto);
  *       404:
  *         description: Puesto no encontrado
  */
-router.put("/:id", validateSchema(puestoSchema), updatePuesto);
+router.put("/:id", permitir("puestos", "gestionar"), validateSchema(puestoSchema), updatePuesto);
 /**
  * @swagger
  * /api/puestos/{id}:
@@ -165,6 +165,6 @@ router.put("/:id", validateSchema(puestoSchema), updatePuesto);
  *       404:
  *         description: Puesto no encontrado
  */
-router.delete("/:id", deletePuesto);
+router.delete("/:id", permitir("puestos", "gestionar"), deletePuesto);
 
 export default router;

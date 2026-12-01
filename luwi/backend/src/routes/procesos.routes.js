@@ -5,7 +5,7 @@ import {
   crearProceso,
   cambiarEstadoProceso,
 } from "../controllers/procesos.controller.js";
-import { adminAdminEmpresaORRHH as gestionarProcesos } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
 
 // Se monta en /api/procesos-formacion junto al router de progreso (Marlon).
 // Express permite varios routers en el mismo prefijo: aquí solo están "/" y "/:id/estado".
@@ -43,8 +43,8 @@ router.use(requireAuth);
  *       201: { description: "Proceso creado" }
  *       409: { description: "Ya existe un proceso vigente para ese puesto" }
  */
-router.get("/", gestionarProcesos, listarPipeline);
-router.post("/", gestionarProcesos, crearProceso);
+router.get("/", permitir("procesos", "ver"), listarPipeline);
+router.post("/", permitir("procesos", "gestionar"), crearProceso);
 
 /**
  * @swagger
@@ -66,6 +66,6 @@ router.post("/", gestionarProcesos, crearProceso);
  *       200: { description: "Proceso actualizado" }
  *       409: { description: "Cambio de estado no permitido" }
  */
-router.patch("/:procesoId/estado", gestionarProcesos, cambiarEstadoProceso);
+router.patch("/:procesoId/estado", permitir("procesos", "gestionar"), cambiarEstadoProceso);
 
 export default router;

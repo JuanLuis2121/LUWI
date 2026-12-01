@@ -26,4 +26,22 @@ export const puestoSchema = z.object({
     .trim()
     .min(1, "Los requisitos son obligatorios.")
     .max(2000, "Los requisitos no pueden superar los 2000 caracteres."),
+
+  // Competencias del catálogo que exige el puesto (BE-6).
+  // Antes Zod las descartaba en silencio porque no estaban en el esquema.
+  competencias: z
+    .array(
+      z
+        .string()
+        .refine(
+          (id) => mongoose.isObjectIdOrHexString(id),
+          "Una de las competencias no es válida.",
+        ),
+    )
+    .max(20, "Un puesto no puede tener más de 20 competencias.")
+    .refine(
+      (ids) => new Set(ids.map((id) => id.toLowerCase())).size === ids.length,
+      "No repitas competencias.",
+    )
+    .optional(),
 });

@@ -18,6 +18,7 @@ import iaRoutes from "./routes/ia.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import competenciasRoutes from "./routes/competencias.routes.js";
 import miFormacionRoutes from "./routes/miFormacion.routes.js";
+import miEvaluacionPreviaRoutes from "./routes/miEvaluacionPrevia.routes.js";
 import progresoProcesoRoutes from "./routes/progresoProceso.routes.js";
 import asignacionesRoutes from "./routes/asignaciones.routes.js";
 import procesosRoutes from "./routes/procesos.routes.js";
@@ -27,10 +28,21 @@ const app = express();
 // Registro de solicitudes HTTP
 app.use(morgan("dev"));
 
-// Configuración CORS
+// Configuración CORS (BE-11): orígenes permitidos desde el .env, separados por coma.
+// Ejemplo: CORS_ORIGINS=http://localhost:5173,https://luwi.vercel.app
+// Se lee en cada solicitud porque este archivo se carga antes de dotenv.config() (index.js).
+const origenesPermitidos = () =>
+  (process.env.CORS_ORIGINS || "http://localhost:5173,http://localhost:5174")
+    .split(",")
+    .map((origen) => origen.trim())
+    .filter(Boolean);
+
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: (origen, responder) => {
+      // Sin origen = Postman, Swagger o el mismo servidor.
+      responder(null, !origen || origenesPermitidos().includes(origen));
+    },
     credentials: true,
   }),
 );
@@ -66,6 +78,8 @@ app.use("/api/rutas-aprendizaje", rutasAprendizajeRoutes);
 app.use("/api/puestos", puestoRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/competencias", competenciasRoutes);
+// La evaluación previa va antes que el resto de mi-formación
+app.use("/api/mi-formacion/evaluacion-previa", miEvaluacionPreviaRoutes);
 app.use("/api/mi-formacion", miFormacionRoutes);
 app.use("/api/procesos-formacion", procesosRoutes);
 app.use("/api/procesos-formacion", progresoProcesoRoutes);

@@ -13,9 +13,11 @@ import { invitarUsuarioValidator } from "../validators/email.validator.js";
 import {
   invitarAdminEmpresa,
   invitarRRHH,
+  invitarRRHHEnEmpresa,
 } from "../controllers/email.controller.js";
+import { getUsuariosEmpresa } from "../controllers/usuariosEmpresa.controller.js";
 import {
-  adminAdminEmpresaORRHH as puedenGestinarEmpresas,
+  permitir,
   soloAdminEmpresa,
   soloAdmin,
 } from "../middlewares/permisos.middleware.js";
@@ -45,7 +47,7 @@ router.use(requireAuth); // Todas las rutas requieren autenticación
  *       500:
  *         description: Error al consultar las empresas
  */
-router.get("/", puedenGestinarEmpresas, getEmpresas);
+router.get("/", permitir("empresas", "ver"), getEmpresas);
 /**
  * @swagger
  * /api/empresas/{id}:
@@ -74,7 +76,7 @@ router.get("/", puedenGestinarEmpresas, getEmpresas);
  *       500:
  *         description: Error al consultar la empresa
  */
-router.get("/:id", puedenGestinarEmpresas, getEmpresa);
+router.get("/:id", permitir("empresas", "ver"), getEmpresa);
 /**
  * @swagger
  * /api/empresas:
@@ -121,7 +123,7 @@ router.get("/:id", puedenGestinarEmpresas, getEmpresa);
  *       500:
  *         description: Error al crear la empresa
  */
-router.post("/", soloAdmin, validateSchema(empresaSchema), createEmpresa);
+router.post("/", permitir("empresas", "gestionar"), validateSchema(empresaSchema), createEmpresa);
 /**
  * @swagger
  * /api/empresas/{id}:
@@ -173,7 +175,7 @@ router.post("/", soloAdmin, validateSchema(empresaSchema), createEmpresa);
  *       500:
  *         description: Error al actualizar la empresa
  */
-router.put("/:id", soloAdmin, validateSchema(empresaSchema), updateEmpresa);
+router.put("/:id", permitir("empresas", "gestionar"), validateSchema(empresaSchema), updateEmpresa);
 /**
  * @swagger
  * /api/empresas/{id}:
@@ -204,7 +206,7 @@ router.put("/:id", soloAdmin, validateSchema(empresaSchema), updateEmpresa);
  *       500:
  *         description: Error al eliminar la empresa
  */
-router.delete("/:id", soloAdmin, deleteEmpresa);
+router.delete("/:id", permitir("empresas", "gestionar"), deleteEmpresa);
 
 router.post(
   "/:id/invitaciones/admin-empresa",
@@ -218,6 +220,54 @@ router.post(
   soloAdminEmpresa,
   validateSchema(invitarUsuarioValidator),
   invitarRRHH,
+);
+
+/**
+ * @swagger
+ * /api/empresas/{id}/usuarios:
+ *   get:
+ *     summary: Usuarios del personal de una empresa (ADMIN-EMPRESA y RR. HH.)
+ *     description: >
+ *       El ADMIN ve los de cualquier empresa; el resto, solo los de la suya.
+ *       Incluye si ya activaron su cuenta y cuándo vence su invitación.
+ *     tags: [Empresas]
+ *     security: [{ cookieAuth: [] }]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+ *     responses:
+ *       200: { description: "{ data: { empresa, usuarios: [{ id, nombre, email, role, estadoCuenta, invitacionVence, invitacionVencida }] } }" }
+ *       403: { description: "La empresa no es la del usuario" }
+ */
+router.get("/:id/usuarios", permitir("usuarios", "ver"), getUsuariosEmpresa);
+
+/**
+ * @swagger
+ * /api/empresas/{id}/invitaciones/rrhh:
+ *   post:
+ *     summary: Invitar a un usuario de RR. HH. a una empresa
+ *     description: >
+ *       Crea la cuenta pendiente y envía el enlace de activación. Si el correo falla,
+ *       la respuesta trae enlaceActivacion para copiarlo.
+ *     tags: [Empresas]
+ *     security: [{ cookieAuth: [] }]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [correo]
+ *             properties:
+ *               correo: { type: string }
+ *     responses:
+ *       201: { description: "{ message, correoEnviado, enlaceActivacion? }" }
+ *       409: { description: "El correo ya está registrado" }
+ */
+router.post(
+  "/:id/invitaciones/rrhh",
+  permitir("usuarios", "invitar"),
+  validateSchema(invitarUsuarioValidator),
+  invitarRRHHEnEmpresa,
 );
 
 export default router;

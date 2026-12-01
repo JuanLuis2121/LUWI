@@ -5,10 +5,12 @@ import {
   cambiarAcceso,
 } from "../controllers/asignaciones.controller.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
-import { adminORRHH as puedeGestionarAsignaciones } from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
+
+const puedeGestionarAsignaciones = permitir("asignaciones", "gestionar");
 const router = Router();
 
-router.use(requireAuth, puedeGestionarAsignaciones); // Todas las rutas requieren autenticación y rol ADMIN o RRHH
+router.use(requireAuth, puedeGestionarAsignaciones); // Todas las rutas requieren autenticación y un rol con permiso sobre asignaciones (matriz BE-4)
 /**
  * @swagger
  * tags:

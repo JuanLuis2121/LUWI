@@ -8,6 +8,7 @@ import {
   ROLES_ACTIVABLES,
   errorActivacion,
 } from "../validators/auth.validator.js";
+import { permisosDeRol } from "../middlewares/permisos.middleware.js";
 
 // FORMATEAR DATOS DEL USUARIO
 const getUserData = (user) => ({
@@ -23,80 +24,8 @@ const getUserData = (user) => ({
     : null,
 });
 
-// REGISTRAR USUARIO
-/* export const register = async (req, res) => {
-  const { username, email, password, empresa: empresaId } = req.body;
-
-  try {
-    let role;
-    let empresaAsignada = null;
-
-    if (req.user.role === "ADMIN") {
-      // El administrador general crea administradores de empresa.
-      role = "ADMIN-EMPRESA";
-
-      if (!empresaId || !mongoose.isValidObjectId(empresaId)) {
-        return res.status(400).json({
-          message: "Debes proporcionar un ID de empresa válido.",
-        });
-      }
-
-      const empresaExiste = await Empresa.exists({ _id: empresaId });
-
-      if (!empresaExiste) {
-        return res.status(404).json({
-          message: "La empresa indicada no existe.",
-        });
-      }
-
-      empresaAsignada = empresaId;
-    } else if (req.user.role === "ADMIN-EMPRESA") {
-      // El administrador de empresa crea usuarios RRHH.
-      role = "RRHH";
-      empresaAsignada = req.user.empresa._id;
-    } else if (req.user.role === "RRHH") {
-      // RRHH crea cuentas de postulantes.
-      role = "POSTULANTE";
-      empresaAsignada = req.user.empresa._id;
-    } else {
-      return res.status(403).json({
-        message: "No tienes permisos para crear usuarios.",
-      });
-    }
-
-    const passwordHash = await bcrypt.hash(password, 10);
-
-    const newUser = new User({
-      username,
-      email: email.trim().toLowerCase(),
-      password: passwordHash,
-      role,
-      empresa: empresaAsignada,
-    });
-
-    const userSaved = await newUser.save();
-
-    const user = await User.findById(userSaved._id)
-      .select("_id username email role empresa")
-      .populate("empresa", "_id nombre")
-      .lean();
-
-    return res.status(201).json({
-      message: "Usuario creado correctamente.",
-      user: getUserData(user),
-    });
-  } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({
-        message: "El correo electrónico ya está registrado.",
-      });
-    }
-
-    return res.status(500).json({
-      message: "Error interno al crear el usuario.",
-    });
-  }
-}; */
+// No hay registro público: los usuarios se crean por invitación
+// (RR. HH. enrola a los postulantes y el ADMIN invita al personal de cada empresa).
 
 // INICIAR SESIÓN
 export const login = async (req, res) => {
@@ -176,6 +105,17 @@ export const login = async (req, res) => {
 export const getSession = async (req, res) => {
   return res.status(200).json({
     user: getUserData(req.user),
+  });
+};
+
+// PERMISOS DEL USUARIO DE LA SESIÓN (BE-4)
+// El frontend lo usa para mostrar en el menú solo lo que el rol puede usar.
+export const misPermisos = (req, res) => {
+  return res.status(200).json({
+    data: {
+      role: req.user.role,
+      permisos: permisosDeRol(req.user.role),
+    },
   });
 };
 

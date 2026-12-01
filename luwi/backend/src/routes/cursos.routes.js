@@ -23,10 +23,11 @@ import {
   retirarUnidad,
 } from "../controllers/unidades.controller.js";
 
-import {
-  adminORRHH as puedeGestionar,
-  adminAdminEmpresaORRHH as puedeLeer,
-} from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
+
+// Permisos según la matriz (BE-4)
+const puedeGestionar = permitir("cursos", "gestionar");
+const puedeLeer = permitir("cursos", "ver");
 
 const router = Router();
 
@@ -145,7 +146,7 @@ router.put(
   validateSchema(cursoValidator),
   actualizarCurso,
 );
-router.delete("/:id", eliminarCurso);
+router.delete("/:id", puedeGestionar, eliminarCurso);
 
 /**
  * @swagger
