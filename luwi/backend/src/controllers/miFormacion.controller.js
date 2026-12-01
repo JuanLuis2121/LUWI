@@ -53,6 +53,8 @@ export async function obtenerMiFormacion(req, res) {
     base.asignacion = {
       id: String(asignacion._id),
       ruta: { nombre: asignacion.estructura?.nombre, descripcion: asignacion.estructura?.descripcion ?? "" },
+      // PERSONALIZADA: salió de la evaluación previa y la propuesta aprobada (BE-10)
+      origen: asignacion.origen ?? "PLANTILLA",
       porcentaje: avance.porcentajeGeneral,
       cursosHabilitados: avance.cursosHabilitados,
       totalCursos: avance.totalCursos,
@@ -66,6 +68,8 @@ export async function obtenerMiFormacion(req, res) {
           titulo: ca.titulo,
           duracionHoras: ca.duracionHoras,
           nivel: ca.nivel ?? null,
+          // Por qué se le asignó este curso (BE-10). Solo en planes personalizados.
+          motivo: ca.motivo ?? null,
           orden: ca.orden,
           acceso: ca.acceso,
           estado: c.estado,

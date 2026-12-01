@@ -78,7 +78,8 @@ async function resumenFormacion({ empresa, puesto, estado, filtroCursos }) {
   }
 
   // Resultados de evaluaciones: nota oficial (la más alta) por asignación + evaluación
-  const intentos = await IntentoEvaluacion.find({ proceso: { $in: idsProcesos } })
+  // Sin la evaluación previa: no es nota de un curso
+  const intentos = await IntentoEvaluacion.find({ proceso: { $in: idsProcesos }, tipo: { $ne: "PREVIA" } })
     .select("asignacion evaluacion estado calificacion resultado")
     .lean();
   const grupos = new Map();

@@ -20,6 +20,8 @@ import competenciasRoutes from "./routes/competencias.routes.js";
 import miFormacionRoutes from "./routes/miFormacion.routes.js";
 import miEvaluacionPreviaRoutes from "./routes/miEvaluacionPrevia.routes.js";
 import progresoProcesoRoutes from "./routes/progresoProceso.routes.js";
+import evaluacionPreviaRRHHRoutes from "./routes/evaluacionPreviaRRHH.routes.js";
+import propuestaRoutes from "./routes/propuesta.routes.js";
 import asignacionesRoutes from "./routes/asignaciones.routes.js";
 import procesosRoutes from "./routes/procesos.routes.js";
 
@@ -83,6 +85,8 @@ app.use("/api/mi-formacion/evaluacion-previa", miEvaluacionPreviaRoutes);
 app.use("/api/mi-formacion", miFormacionRoutes);
 app.use("/api/procesos-formacion", procesosRoutes);
 app.use("/api/procesos-formacion", progresoProcesoRoutes);
+app.use("/api/procesos-formacion", evaluacionPreviaRRHHRoutes); // BE-7
+app.use("/api/procesos-formacion", propuestaRoutes); // BE-9
 app.use("/api", asignacionesRoutes);
 
 export default app;

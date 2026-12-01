@@ -41,7 +41,8 @@ const intentoBreve = (i) => ({
 
 // Agrupa los intentos por (asignación + evaluación) y calcula la nota oficial.
 async function agruparResultados(filtro) {
-  const intentos = await IntentoEvaluacion.find(filtro)
+  // La evaluación previa no es nota de un curso: su resultado se ve en la ficha (BE-7).
+  const intentos = await IntentoEvaluacion.find({ ...filtro, tipo: { $ne: "PREVIA" } })
     .populate("evaluacion", "titulo puntajeMinimoAprobar")
     .populate("curso", "titulo")
     .populate("postulante", "nombre correo")
@@ -210,6 +211,10 @@ export async function detalleIntento(req, res) {
       .populate("postulante", "nombre correo")
       .lean();
     if (!intento) throw new ErrorFormacion(404, "El resultado no existe.", "NO_ENCONTRADO");
+    // El postulante no ve el detalle de su evaluación previa (solo RR. HH.)
+    if (intento.tipo === "PREVIA" && perfil.role === "POSTULANTE") {
+      throw new ErrorFormacion(404, "El resultado no existe.", "NO_ENCONTRADO");
+    }
 
     const ev = await Evaluacion.findById(intento.evaluacion).lean();
     const preguntas = new Map((ev?.preguntas ?? []).map((p) => [String(p._id), p]));
