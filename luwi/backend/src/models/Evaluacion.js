@@ -1,8 +1,30 @@
 import mongoose from "mongoose";
 
 export const TIPOS_PREGUNTA = ["SELECCION_MULTIPLE", "VERDADERO_FALSO"];
-export const ESTADOS_EVALUACION = ["BORRADOR", "PUBLICADA", "INACTIVA"];
 export const OPCIONES_VERDADERO_FALSO = ["Verdadero", "Falso"];
+
+// CURSO: examen de un curso (lo que ya existía).
+// PREVIA: evaluación previa de un puesto, para un proceso de formación (BD-1).
+export const TIPOS_EVALUACION = ["CURSO", "PREVIA"];
+
+// Estados de las evaluaciones de CURSO (los que ya usan los controladores).
+export const ESTADOS_EVALUACION = ["BORRADOR", "PUBLICADA", "INACTIVA"];
+
+// Estados de la evaluación PREVIA:
+//   BORRADOR   -> RR. HH. la está revisando.
+//   HABILITADA -> el postulante ya la puede tomar.
+//   CERRADA    -> el postulante terminó (o RR. HH. la cerró).
+export const ESTADOS_EVALUACION_PREVIA = ["BORRADOR", "HABILITADA", "CERRADA"];
+
+// Estados que admite cada tipo
+export const ESTADOS_POR_TIPO = {
+  CURSO: ESTADOS_EVALUACION,
+  PREVIA: ESTADOS_EVALUACION_PREVIA,
+};
+
+// IA: la generó Gemini. MANUAL: la armó una persona. REGLAS: salió del banco
+// de preguntas porque la IA falló (respaldo IA-4).
+export const ORIGENES_EVALUACION = ["IA", "MANUAL", "REGLAS"];
 
 // Pregunta de una evaluación.
 // El campo "pregunta" es el enunciado (se mantiene el nombre de la entrega 4).
@@ -38,6 +60,13 @@ const preguntaSchema = new mongoose.Schema(
       max: 100,
     },
     orden: { type: Number, default: 0 },
+    // Competencia que mide la pregunta (obligatoria en las evaluaciones PREVIA).
+    // Con ella se calcula el resultado por competencia del intento.
+    competencia: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Competencia",
+      required: false,
+    },
     retirada: { type: Boolean, default: false },
     fechaRetiro: { type: Date },
   },
@@ -75,10 +104,54 @@ preguntaSchema.pre("validate", function () {
 
 const evaluacionSchema = new mongoose.Schema(
   {
+    tipo: {
+      type: String,
+      enum: TIPOS_EVALUACION,
+      default: "CURSO",
+    },
+    // Solo obligatorio en las de tipo CURSO
     curso: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Curso",
-      required: [true, "La evaluación debe estar asociada a un curso."],
+      required: [
+        function () {
+          return this.tipo !== "PREVIA";
+        },
+        "La evaluación debe estar asociada a un curso.",
+      ],
+    },
+    // Solo en las de tipo PREVIA: el puesto que se evalúa y el proceso de
+    // formación del postulante que la va a tomar.
+    puesto: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Puesto",
+      required: [
+        function () {
+          return this.tipo === "PREVIA";
+        },
+        "La evaluación previa debe estar asociada a un puesto.",
+      ],
+    },
+    proceso: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "ProcesoFormacion",
+      required: [
+        function () {
+          return this.tipo === "PREVIA";
+        },
+        "La evaluación previa debe estar asociada a un proceso de formación.",
+      ],
+    },
+    // Se copia del proceso para validar permisos de RR. HH. rápidamente
+    empresa: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Empresa",
+      required: false,
+    },
+    origen: {
+      type: String,
+      enum: ORIGENES_EVALUACION,
+      default: "MANUAL",
     },
     titulo: {
       type: String,
@@ -93,11 +166,12 @@ const evaluacionSchema = new mongoose.Schema(
       maxlength: 1000,
       default: "",
     },
-    // BORRADOR: en preparación. PUBLICADA: los postulantes pueden realizarla.
-    // INACTIVA: desactivada (no se puede iniciar).
+    // CURSO  -> BORRADOR, PUBLICADA (se puede realizar) o INACTIVA.
+    // PREVIA -> BORRADOR, HABILITADA o CERRADA.
+    // Que el estado corresponda al tipo se revisa en el pre("validate").
     estado: {
       type: String,
-      enum: ESTADOS_EVALUACION,
+      enum: [...new Set([...ESTADOS_EVALUACION, ...ESTADOS_EVALUACION_PREVIA])],
       default: "BORRADOR",
     },
     preguntas: { type: [preguntaSchema], default: [] },
@@ -114,14 +188,33 @@ const evaluacionSchema = new mongoose.Schema(
       ref: "User",
       required: false,
     },
+    // PREVIA: quién la habilitó al postulante y cuándo
+    habilitadaPor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
+    fechaHabilitacion: { type: Date },
+    fechaCierre: { type: Date },
   },
   { timestamps: true }
 );
 
-// No se puede publicar una evaluación sin al menos una pregunta vigente
 evaluacionSchema.pre("validate", function () {
-  if (this.estado === "PUBLICADA") {
-    const vigentes = this.preguntas.filter((p) => !p.retirada);
+  const tipo = this.tipo || "CURSO";
+
+  // El estado tiene que ser uno de los de su tipo
+  if (!ESTADOS_POR_TIPO[tipo].includes(this.estado)) {
+    this.invalidate(
+      "estado",
+      `Estado no válido para una evaluación ${tipo}. Usa ${ESTADOS_POR_TIPO[tipo].join(", ")}.`
+    );
+  }
+
+  const vigentes = this.preguntas.filter((p) => !p.retirada);
+
+  // No se puede publicar (CURSO) ni habilitar (PREVIA) sin al menos una pregunta vigente
+  if (this.estado === "PUBLICADA" || this.estado === "HABILITADA") {
     if (vigentes.length === 0) {
       this.invalidate(
         "preguntas",
@@ -129,7 +222,22 @@ evaluacionSchema.pre("validate", function () {
       );
     }
   }
-  
+
+  if (tipo === "PREVIA") {
+    // Cada pregunta guarda la competencia que mide
+    if (vigentes.some((p) => !p.competencia)) {
+      this.invalidate(
+        "preguntas",
+        "En la evaluación previa cada pregunta debe indicar la competencia que mide."
+      );
+    }
+    if (this.estado === "HABILITADA" && !this.fechaHabilitacion) {
+      this.fechaHabilitacion = new Date();
+    }
+    if (this.estado === "CERRADA" && !this.fechaCierre) {
+      this.fechaCierre = new Date();
+    }
+  }
 });
 
 // Puntos totales de las preguntas vigentes
@@ -151,6 +259,22 @@ evaluacionSchema.methods.paraPostulante = function () {
 
 // Consultar evaluaciones por curso
 evaluacionSchema.index({ curso: 1, estado: 1 });
+
+// Una sola evaluación previa vigente (BORRADOR o HABILITADA) por proceso.
+// Cuando se CIERRA queda de historial y se podría crear otra.
+evaluacionSchema.index(
+  { proceso: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      tipo: "PREVIA",
+      estado: { $in: ["BORRADOR", "HABILITADA"] },
+    },
+  }
+);
+
+// Evaluaciones previas por empresa (listados de RR. HH.)
+evaluacionSchema.index({ empresa: 1, tipo: 1, estado: 1 });
 
 const Evaluacion = mongoose.model("Evaluacion", evaluacionSchema);
 

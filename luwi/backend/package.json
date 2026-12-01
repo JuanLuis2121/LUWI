@@ -8,7 +8,12 @@
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
     "seed:sin-ruta": "node scripts/crearPostulanteSinRuta.js",
-    "seed:postulante": "node scripts/crearPostulantePrueba.js"
+    "seed:postulante": "node scripts/crearPostulantePrueba.js",
+    "seed:demo": "node scripts/seedDemo.js",
+    "seed:competencias": "node scripts/cargarCompetencias.js",
+    "migrar:cierre": "node scripts/migrarModelosCierre.js",
+    "migrar:competencias-cursos": "node scripts/migrarCompetenciasCursos.js",
+    "migrar:rol-admin-empresa": "node scripts/migrarRolAdminEmpresa.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
