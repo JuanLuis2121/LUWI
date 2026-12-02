@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, PlusIcon, CheckCircleIcon } from "./icons";
+import useAuth from "../../hooks/useAuth";
+import { MODULOS, filtrarPorCrear } from "../../utils/accesos";
 
 const OPCIONES = [
-  { to: "/dashboard/empresas/nuevo", label: "Empresa", detalle: "Registrar una organización", icon: BuildingIcon },
-  { to: "/dashboard/puestos/nuevo", label: "Puesto", detalle: "Definir un cargo de la empresa", icon: BriefcaseIcon },
-  { to: "/dashboard/cursos/nuevo", label: "Curso", detalle: "Crear contenido de formación", icon: BookIcon },
-  { to: "/dashboard/evaluaciones/nuevo", label: "Evaluación", detalle: "Crear evaluación y sus preguntas", icon: CheckCircleIcon },
-  { to: "/dashboard/rutas/nuevo", label: "Ruta de aprendizaje", detalle: "Ordenar cursos para un puesto", icon: RouteIcon },
+  { to: "/dashboard/empresas/nuevo", label: "Empresa", detalle: "Registrar una organización", icon: BuildingIcon, modulo: MODULOS.EMPRESAS },
+  { to: "/dashboard/puestos/nuevo", label: "Puesto", detalle: "Definir un cargo de la empresa", icon: BriefcaseIcon, modulo: MODULOS.PUESTOS },
+  { to: "/dashboard/cursos/nuevo", label: "Curso", detalle: "Crear contenido de formación", icon: BookIcon, modulo: MODULOS.CURSOS },
+  { to: "/dashboard/evaluaciones/nuevo", label: "Evaluación", detalle: "Crear evaluación y sus preguntas", icon: CheckCircleIcon, modulo: MODULOS.EVALUACIONES },
+  { to: "/dashboard/rutas/nuevo", label: "Ruta de aprendizaje", detalle: "Ordenar cursos para un puesto", icon: RouteIcon, modulo: MODULOS.RUTAS },
 ];
 
 /** Botón "Crear" con menú desplegable. Se cierra con Escape o al hacer clic fuera. */
 export default function CreateMenu() {
+  const { user } = useAuth();
+  const opciones = filtrarPorCrear(user?.rol, OPCIONES);
   const [abierto, setAbierto] = useState(false);
   const ref = useRef(null);
 
@@ -45,7 +49,7 @@ export default function CreateMenu() {
           role="menu"
           className="absolute right-0 top-12 z-30 w-72 rounded-2xl border border-luwi-linea bg-white p-2 shadow-[0_20px_50px_-12px_rgba(17,22,82,0.35)]"
         >
-          {OPCIONES.map(({ to, label, detalle, icon: Icon }) => (
+          {opciones.map(({ to, label, detalle, icon: Icon }) => (
             <Link
               key={to}
               to={to}

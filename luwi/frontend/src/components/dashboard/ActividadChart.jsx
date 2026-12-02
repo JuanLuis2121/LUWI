@@ -24,10 +24,11 @@ function escala(max) {
  * Barras apiladas de registros creados por intervalo.
  * - datos: [{ etiqueta, valores: { empresas, puestos, rutas, cursos } }]
  */
-export default function ActividadChart({ datos }) {
+// series: qué líneas se dibujan (RR. HH. no ve "Empresas").
+export default function ActividadChart({ datos, series = SERIES_ACTIVIDAD }) {
   const [activo, setActivo] = useState(null);
   const ancho = 760;
-  const totales = datos.map((d) => SERIES_ACTIVIDAD.reduce((a, s) => a + (d.valores[s.key] ?? 0), 0));
+  const totales = datos.map((d) => series.reduce((a, s) => a + (d.valores[s.key] ?? 0), 0));
   const marcas = escala(Math.max(1, ...totales));
   const tope = marcas.at(-1);
   const zona = ancho - IZQ - 8;
@@ -41,7 +42,7 @@ export default function ActividadChart({ datos }) {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-4">
-        {SERIES_ACTIVIDAD.map((s) => (
+        {series.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1.5 text-xs text-luwi-texto">
             <span className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />
             {s.label}
@@ -75,7 +76,7 @@ export default function ActividadChart({ datos }) {
                 {totales.at(i) === 0 ? (
                   <rect x={x} y={yDe(0) - 2} width={anchoBarra} height="2" rx="1" fill="#e5d5bf" />
                 ) : (
-                  SERIES_ACTIVIDAD.map((s) => {
+                  series.map((s) => {
                     const v = d.valores[s.key] ?? 0;
                     if (!v) return null;
                     const y0 = yDe(acumulado);
@@ -100,7 +101,7 @@ export default function ActividadChart({ datos }) {
             style={{ left: `${Math.min(88, Math.max(12, (xDe(activo) / ancho) * 100))}%` }}
           >
             <p className="mb-1.5 font-semibold">{datos.at(activo).etiqueta}</p>
-            {SERIES_ACTIVIDAD.map((s) => (
+            {series.map((s) => (
               <p key={s.key} className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-white/75">
                   <span className="h-2 w-2 rounded-sm ring-1 ring-white/40" style={{ background: s.color }} />

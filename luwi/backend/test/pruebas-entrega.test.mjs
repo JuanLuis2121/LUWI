@@ -138,7 +138,9 @@ test("matriz de permisos: cada rol ve lo que le toca", () => {
   assert.equal(rrhh.competencias.gestionar, false);
   assert.equal(post.miFormacion.ver, true);
   assert.equal(post.candidatos.ver, false);
-  assert.equal(admin.puestos.gestionar, false, "los puestos los gestiona la empresa");
+  assert.equal(admin.puestos.gestionar, true, "el ADMIN (equipo LUWI) gestiona puestos de cualquier empresa");
+  assert.equal(rrhh.usuarios.invitar, false, "solo el ADMIN invita usuarios de RR. HH.");
+  assert.equal(permisosDeRol("ADMIN-EMPRESA").candidatos.ver, false, "ADMIN-EMPRESA ya no existe (BD-9)");
   assert.ok(Object.isFrozen(MATRIZ_PERMISOS));
   assert.throws(() => permitir("inventado", "ver"));
 });

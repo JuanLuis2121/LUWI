@@ -3,6 +3,8 @@ import { getCursos } from "../services/cursosService";
 import { getRutas } from "../services/rutasService";
 import { puestosService } from "../services/puestosService";
 import { empresasService } from "../services/empresasService";
+import useAuth from "./useAuth";
+import { MODULOS, puedeVer } from "../utils/accesos";
 
 const CLAVE_LEIDAS = "luwi-notificaciones-leidas";
 const DIA_MS = 864e5;
@@ -104,6 +106,9 @@ function construir({ cursos, rutas, puestos, empresas }) {
  * Devuelve los avisos, cuáles están sin leer y funciones para marcarlos.
  */
 export default function useNotificaciones() {
+  const { user } = useAuth();
+  // RR. HH. no recibe avisos de empresas nuevas (no gestiona empresas)
+  const veEmpresas = puedeVer(user?.rol, MODULOS.EMPRESAS);
   const [avisos, setAvisos] = useState([]);
   const [leidas, setLeidas] = useState(leerLeidas);
   const [cargando, setCargando] = useState(true);
@@ -116,12 +121,12 @@ export default function useNotificaciones() {
       getCursos(),
       getRutas(),
       puestosService.list(),
-      empresasService.list(),
+      veEmpresas ? empresasService.list() : Promise.resolve([]),
     ]);
     const ok = (r) => (r.status === "fulfilled" ? r.value : []);
     setAvisos(construir({ cursos: ok(cursos), rutas: ok(rutas), puestos: ok(puestos), empresas: ok(empresas) }));
     setCargando(false);
-  }, []);
+  }, [veEmpresas]);
 
   useEffect(() => {
     cargar(true);

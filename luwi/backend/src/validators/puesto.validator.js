@@ -8,12 +8,14 @@ export const puestoSchema = z.object({
     .min(3, "El título debe tener al menos 3 caracteres.")
     .max(120, "El título no puede superar los 120 caracteres."),
 
+  // Solo la envía el ADMIN (elige la empresa). RR. HH. usa la de su sesión.
   empresa: z
     .string()
     .refine(
       (id) => mongoose.isObjectIdOrHexString(id),
       "Debes seleccionar una empresa válida.",
-    ),
+    )
+    .optional(),
 
   descripcion: z
     .string()

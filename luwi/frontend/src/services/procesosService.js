@@ -39,12 +39,20 @@ export async function cambiarEstadoProceso(procesoId, estado) {
   return json.data;
 }
 
-// Alta de postulante (solo RR. HH.). El backend crea la cuenta y envía la invitación por correo.
-export async function crearPostulante({ nombre, correo, telefono, habilidades, puestosAplicados }) {
+// Alta de postulante en un puesto (RR. HH. o ADMIN). El backend crea la cuenta, abre el
+// proceso de formación en ese puesto y envía la invitación por correo. Si el correo falla,
+// devuelve el enlace de activación para compartirlo a mano.
+export async function crearPostulante({ nombre, correo, telefono, habilidades, puestoId }) {
   const json = await request("/candidatos", {
     method: "POST",
-    body: { nombre, correo, telefono, habilidades, puestosAplicados },
+    body: { nombre, correo, telefono, habilidades, puestoId, puestosAplicados: puestoId ? [puestoId] : [] },
     fallback: "No se pudo registrar el postulante",
   });
-  return { candidato: json.candidato, correoEnviado: json.correoEnviado !== false, mensaje: json.message };
+  return {
+    candidato: json.candidato,
+    proceso: json.proceso ?? null,
+    correoEnviado: json.correoEnviado !== false,
+    enlaceActivacion: json.enlaceActivacion ?? null,
+    mensaje: json.message,
+  };
 }

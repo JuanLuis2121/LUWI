@@ -1,10 +1,9 @@
 
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
 import Input from "../components/Input";
 import Button from "../components/Button";
-import SocialButtons from "../components/SocialButtons";
 import FormMessage from "../components/FormMessage";
 import useAuth from "../hooks/useAuth";
 import { inicioSegunRol } from "../utils/roles";
@@ -89,13 +88,7 @@ export default function LoginPage() {
       subtitle="Inicia sesión para continuar tu ruta en LUWI."
       footer={
         <>
-          ¿No tienes una cuenta?{" "}
-          <Link
-            to="/register"
-            className="rounded font-semibold text-luwi-medio transition hover:text-luwi-profundo hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-luwi-tecno/40"
-          >
-            Regístrate
-          </Link>
+          ¿Primera vez en LUWI? Activa tu cuenta con el enlace que te llegó por correo.
         </>
       }
     >
@@ -132,16 +125,10 @@ export default function LoginPage() {
         </div>
       </form>
 
-      <SocialButtons />
-
-      <div className="mt-5 text-center">
-        <Link
-          to="/forgot-password"
-          className="rounded text-[14px] font-medium text-luwi-medio transition hover:text-luwi-profundo hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-luwi-tecno/40"
-        >
-          ¿Olvidaste tu contraseña?
-        </Link>
-      </div>
+      {/* Sin registro público ni recuperación por correo: las cuentas las crea Recursos Humanos. */}
+      <p className="mt-6 text-center text-[13px] leading-relaxed text-luwi-texto/80">
+        ¿Problemas para entrar? Pide a Recursos Humanos que te reenvíe la invitación.
+      </p>
     </AuthLayout>
   );
 }

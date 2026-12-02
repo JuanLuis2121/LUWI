@@ -4,6 +4,7 @@ import Icon from "../../components/Icon";
 import { Badge, Bubble } from "../../components/AdminUI";
 import { BriefcaseIcon } from "../../components/dashboard/icons";
 import { DrawerField } from "../../components/ui/Drawer";
+import { esAdmin } from "../../utils/accesos";
 
 const empresaNombre = (i, lookups) =>
   lookups.empresas?.find((e) => e.id === i.empresaId)?.nombre ?? "—";
@@ -147,4 +148,51 @@ export const puestosConfig = {
       requiredMsg: "Indica los requisitos del puesto.",
     },
   ],
+};
+// ---------------------------------------------------------------------------
+// Configuración según el acceso.
+// El ADMIN ve los puestos de todas las empresas y elige la empresa al crear.
+// RR. HH. trabaja solo en su empresa: sin campo, filtro, columna ni cifras de empresa
+// (el backend usa la empresa de su sesión).
+// ---------------------------------------------------------------------------
+const cuantasCompetencias = (i) => (Array.isArray(i.competencias) ? i.competencias.length : 0);
+
+export const puestosConfigPara = (rol) => {
+  if (esAdmin(rol)) return puestosConfig;
+
+  return {
+    ...puestosConfig,
+    subtitle: "Administra los puestos de trabajo de tu empresa.",
+    searchPlaceholder: "Buscar por título o descripción",
+    lookups: {},
+    searchText: (i) => `${i.titulo} ${i.descripcion}`,
+    subtitleOf: () => "Tu empresa",
+    filters: (puestosConfig.filters ?? []).filter((f) => f.key !== "empresa"),
+    exportColumns: (puestosConfig.exportColumns ?? []).filter((c) => c.label !== "Empresa"),
+    columns: puestosConfig.columns.filter((c) => c.key !== "empresa"),
+    fields: puestosConfig.fields.filter((f) => f.name !== "empresaId"),
+    quickView: (i) => (
+      <dl>
+        <DrawerField label="Descripción">
+          <span className="whitespace-pre-line">{i.descripcion}</span>
+        </DrawerField>
+        <DrawerField label="Requisitos">
+          <span className="whitespace-pre-line">{i.requisitos}</span>
+        </DrawerField>
+        <DrawerField label="Competencias">
+          {cuantasCompetencias(i)
+            ? `${cuantasCompetencias(i)} ${cuantasCompetencias(i) === 1 ? "competencia asignada" : "competencias asignadas"}`
+            : "Sin competencias asignadas"}
+        </DrawerField>
+      </dl>
+    ),
+    stats: (items) => {
+      const conCompetencias = items.filter((i) => cuantasCompetencias(i) > 0).length;
+      return [
+        { label: "Puestos registrados", value: items.length },
+        { label: "Con competencias", value: conCompetencias },
+        { label: "Sin competencias", value: items.length - conCompetencias },
+      ];
+    },
+  };
 };

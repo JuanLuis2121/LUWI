@@ -97,3 +97,11 @@ export async function getSessionUser() {
 
 export const logoutUser = () =>
   post("/auth/logout", {}, "Error al cerrar sesión");
+// Activa la cuenta con el enlace de la invitación (POST /auth/activar-cuenta).
+// nombreCompleto solo lo pide el backend a las cuentas de RR. HH.
+export const activarCuenta = ({ token, password, nombreCompleto }) =>
+  post(
+    "/auth/activar-cuenta",
+    nombreCompleto ? { token, password, nombreCompleto } : { token, password },
+    "No se pudo activar la cuenta"
+  );

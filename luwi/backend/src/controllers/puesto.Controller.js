@@ -3,7 +3,9 @@ import Empresa from "../models/Empresa.js";
 import Competencia from "../models/Competencia.js";
 import mongoose from "mongoose";
 
-const ROLES_GESTION = ["ADMIN-EMPRESA", "RRHH"];
+// RR. HH. gestiona los puestos de su empresa; el ADMIN (equipo LUWI), los de cualquiera.
+const ROLES_GESTION = ["RRHH"];
+const esAdmin = (req) => req.user?.role === "ADMIN";
 
 const obtenerEmpresaSesion = (user) => user?.empresa?._id ?? user?.empresa;
 
@@ -114,16 +116,30 @@ export const getPuesto = async (req, res) => {
 // CREAR PUESTO EN SU EMPRESA
 export const createPuesto = async (req, res) => {
   try {
-    const filtro = filtrarEmpresa(req, res);
-    if (!filtro) return;
-
     const { titulo, empresa, descripcion, requisitos, competencias } =
       req.body ?? {};
 
-    if (!validarEmpresaSolicitada(empresa, filtro.empresa)) {
-      return res.status(403).json({
-        message: "Solo puedes crear puestos en tu propia empresa.",
-      });
+    let filtro;
+    if (esAdmin(req)) {
+      // El ADMIN elige la empresa del puesto
+      if (!empresa) {
+        return res
+          .status(400)
+          .json({ message: "Selecciona la empresa que ofrece el puesto." });
+      }
+      if (!(await Empresa.exists({ _id: empresa }))) {
+        return res.status(404).json({ message: "La empresa no existe." });
+      }
+      filtro = { empresa };
+    } else {
+      filtro = filtrarEmpresa(req, res);
+      if (!filtro) return;
+
+      if (!validarEmpresaSolicitada(empresa, filtro.empresa)) {
+        return res.status(403).json({
+          message: "Solo puedes crear puestos en tu propia empresa.",
+        });
+      }
     }
 
     const errorCompetencias = await validarCompetencias(competencias);
@@ -172,7 +188,8 @@ export const createPuesto = async (req, res) => {
 // ACTUALIZAR PUESTO DE SU EMPRESA
 export const updatePuesto = async (req, res) => {
   try {
-    const filtro = filtrarEmpresa(req, res);
+    // El ADMIN puede editar el puesto de cualquier empresa
+    const filtro = esAdmin(req) ? {} : filtrarEmpresa(req, res);
     if (!filtro) return;
 
     const { id } = req.params;
@@ -184,7 +201,12 @@ export const updatePuesto = async (req, res) => {
     const { titulo, empresa, descripcion, requisitos, competencias } =
       req.body ?? {};
 
-    if (!validarEmpresaSolicitada(empresa, filtro.empresa)) {
+    // La empresa de un puesto no se cambia (tampoco el ADMIN)
+    const actual = await Puesto.findOne({ _id: id, ...filtro }).select("empresa").lean();
+    if (!actual) {
+      return res.status(404).json({ message: "Puesto no encontrado." });
+    }
+    if (!validarEmpresaSolicitada(empresa, actual.empresa)) {
       return res.status(403).json({
         message: "No puedes cambiar la empresa de un puesto.",
       });
@@ -231,7 +253,8 @@ export const updatePuesto = async (req, res) => {
 // ELIMINAR PUESTO DE SU EMPRESA
 export const deletePuesto = async (req, res) => {
   try {
-    const filtro = filtrarEmpresa(req, res);
+    // El ADMIN puede eliminar el puesto de cualquier empresa
+    const filtro = esAdmin(req) ? {} : filtrarEmpresa(req, res);
     if (!filtro) return;
 
     const { id } = req.params;
@@ -249,7 +272,7 @@ export const deletePuesto = async (req, res) => {
       if (!puesto) return false;
 
       await Empresa.updateOne(
-        { _id: filtro.empresa },
+        { _id: puesto.empresa },
         { $pull: { puestos: puesto._id } },
         { session },
       );

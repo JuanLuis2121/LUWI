@@ -1,19 +1,18 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import Landing from "../components/landingPage";
 import LoginPage from "../pages/LoginPage";
-import RegisterPage from "../pages/RegisterPage";
+import ActivarCuentaPage from "../pages/ActivarCuentaPage";
 import DashboardLayout from "../layouts/DashboardLayout";
 import DashboardHome from "../pages/dashboard/DashboardHome";
 import ModuleListPage from "../components/ModuleListPage";
 import ModuleFormPage from "../components/ModuleFormPage";
 import { empresasConfig } from "../pages/empresas/empresasConfig";
-import { puestosConfig } from "../pages/puestos/puestosConfig";
+import { puestosConfigPara } from "../pages/puestos/puestosConfig";
 import CursosListPage from "../pages/cursos/CursosListPage";
 import CursoFormPage from "../pages/cursos/CursoFormPage";
 import CursoUnidadesPage from "../pages/cursos/CursoUnidadesPage";
 import EvaluacionesListPage from "../pages/evaluaciones/EvaluacionesListPage";
 import EvaluacionPreguntasPage from "../pages/evaluaciones/EvaluacionPreguntasPage";
-import RecomendacionesIAPage from "../pages/ia/RecomendacionesIAPage";
 import FichaPostulantePage from "../pages/postulantes/FichaPostulantePage";
 import PipelinePage from "../pages/candidatos/PipelinePage";
 import RutasListPage from "../pages/rutas/RutasListPage";
@@ -25,6 +24,7 @@ import CursoPostulante from "../pages/postulante/CursoPostulante";
 import MiPerfil from "../pages/postulante/MiPerfil";
 import RequireAuth from "./RequireAuth";
 import { ROLES, ROLES_ADMINISTRATIVOS } from "../utils/roles";
+import useAuth from "../hooks/useAuth";
 
 // Rutas absolutas (/dashboard/empresas, /dashboard/empresas/nuevo, ...)
 function crudRoutes(c) {
@@ -38,18 +38,23 @@ function crudRoutes(c) {
 }
 
 export default function AppRoutes() {
+  const { user } = useAuth();
+
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      {/* Enlace de la invitación por correo. No hay registro público: RR. HH. inscribe al postulante. */}
+      <Route path="/activar-cuenta" element={<ActivarCuentaPage />} />
+      <Route path="/register" element={<Navigate to="/login" replace />} />
 
-      {/* Panel administrativo (ADMIN y RRHH) */}
+      {/* Panel administrativo (ADMIN y RRHH). Qué ve cada uno: utils/accesos.js */}
       <Route element={<RequireAuth roles={ROLES_ADMINISTRATIVOS} />}>
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
-          {crudRoutes(empresasConfig)}
-          {crudRoutes(puestosConfig)}
+          {/* Empresas: solo el ADMIN (equipo LUWI) */}
+          <Route element={<RequireAuth roles={[ROLES.ADMIN]} />}>{crudRoutes(empresasConfig)}</Route>
+          {crudRoutes(puestosConfigPara(user?.rol))}
           <Route path="/dashboard/cursos" element={<CursosListPage />} />
           <Route path="/dashboard/cursos/nuevo" element={<CursoFormPage mode="create" />} />
           <Route path="/dashboard/cursos/:id/editar" element={<CursoFormPage mode="edit" />} />
@@ -61,7 +66,8 @@ export default function AppRoutes() {
           <Route path="/dashboard/evaluaciones/:id/preguntas" element={<EvaluacionPreguntasPage />} />
           <Route path="/dashboard/postulantes" element={<PipelinePage />} />
           <Route path="/dashboard/postulantes/:procesoId" element={<FichaPostulantePage />} />
-          <Route path="/dashboard/recomendaciones-ia" element={<RecomendacionesIAPage />} />
+          {/* "Recomendaciones IA" se retiró: la IA ahora está en la ficha del postulante */}
+          <Route path="/dashboard/recomendaciones-ia" element={<Navigate to="/dashboard/postulantes" replace />} />
           <Route path="/dashboard/rutas" element={<RutasListPage />} />
           <Route path="/dashboard/rutas/nuevo" element={<RutaFormPage mode="create" />} />
           <Route path="/dashboard/rutas/:id" element={<RutaFormPage mode="view" />} />

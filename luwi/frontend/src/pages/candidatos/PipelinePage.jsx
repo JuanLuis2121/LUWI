@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { puedeRegistrarPostulantes } from "../../utils/accesos";
 import { ActionButton, CountPill, EmptyState, PageHeader, SearchBox, TableCard, TableSkeleton } from "../../components/AdminUI";
 import FilterMenu, { FilterChips } from "../../components/ui/FilterMenu";
 import ViewSwitcher, { useVistaGuardada } from "../../components/ui/ViewSwitcher";
@@ -20,7 +21,6 @@ import useAuth from "../../hooks/useAuth";
 import { puestosService } from "../../services/puestosService";
 import { cambiarEstadoProceso, iniciarProceso } from "../../services/procesosService";
 import { descargarCSV } from "../../utils/exportar";
-import { ROLES } from "../../utils/roles";
 import { COLUMNAS_EXPORTAR, ESTADO_PROCESO, accionAlSoltar, armarTarjetas } from "../../utils/pipeline";
 
 const SITUACIONES = [
@@ -53,7 +53,8 @@ const RefreshIcon = (p) => (
 export default function PipelinePage() {
   const toast = useToast();
   const { user } = useAuth();
-  const puedeRegistrar = user?.rol === ROLES.RRHH;
+  // RR. HH. inscribe en su empresa; el ADMIN también, eligiendo el puesto (utils/accesos.js)
+  const puedeRegistrar = puedeRegistrarPostulantes(user?.rol);
   const { tarjetas, loading, error, recargar, reemplazarProceso } = usePipeline();
 
   const [vista, setVista] = useVistaGuardada("pipeline", "kanban", ["kanban", "tabla"]);
@@ -243,12 +244,26 @@ export default function PipelinePage() {
     toast({ title: "Ruta asignada", description: `${tarjeta.nombre} · ${ruta.nombre}`, variant: "success" });
   };
 
-  const alCrearPostulante = async ({ correoEnviado, mensaje }) => {
+  const alCrearPostulante = async ({ correoEnviado, mensaje, enlaceActivacion }) => {
     await recargar();
     setModal(null);
+    // Si el correo no salió, se copia el enlace de activación para enviarlo a mano
+    let copiado = false;
+    if (!correoEnviado && enlaceActivacion) {
+      try {
+        await navigator.clipboard.writeText(enlaceActivacion);
+        copiado = true;
+      } catch {
+        copiado = false;
+      }
+    }
     toast({
       title: correoEnviado ? "Postulante registrado" : "Postulante registrado sin correo",
-      description: mensaje,
+      description: copiado
+        ? "No se pudo enviar el correo. Copiamos el enlace de activación: compártelo con el postulante."
+        : !correoEnviado && enlaceActivacion
+          ? `No se pudo enviar el correo. Enlace de activación: ${enlaceActivacion}`
+          : mensaje,
       variant: correoEnviado ? "success" : "info",
     });
   };

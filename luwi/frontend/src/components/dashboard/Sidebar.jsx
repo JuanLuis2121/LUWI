@@ -6,25 +6,18 @@ import {
   HomeIcon, BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, LogoutIcon, CloseIcon, CheckCircleIcon,
 } from "./icons";
 import { UsersIcon } from "../pipeline/Piezas";
+import { MODULOS } from "../../utils/accesos";
 
-function SparkIcon(props) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
-      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
-    </svg>
-  );
-}
-
-// Menú principal administrativo (incluye Evaluaciones y Recomendaciones IA de la entrega 5).
+// Menú principal administrativo. Qué ve cada rol se decide en utils/accesos.js
+// ("Recomendaciones IA" se retiró: la IA ahora está dentro de la ficha del postulante).
 export const MENU_ITEMS = [
-  { to: "/dashboard", label: "Inicio", icon: HomeIcon, end: true, grupo: "General" },
-  { to: "/dashboard/empresas", label: "Empresas", icon: BuildingIcon, grupo: "Organización" },
-  { to: "/dashboard/puestos", label: "Puestos", icon: BriefcaseIcon, grupo: "Organización" },
-  { to: "/dashboard/postulantes", label: "Postulantes", icon: UsersIcon, grupo: "Talento" },
-  { to: "/dashboard/recomendaciones-ia", label: "Recomendaciones IA", icon: SparkIcon, grupo: "Talento" },
-  { to: "/dashboard/cursos", label: "Cursos", icon: BookIcon, grupo: "Formación" },
-  { to: "/dashboard/evaluaciones", label: "Evaluaciones", icon: CheckCircleIcon, grupo: "Formación" },
-  { to: "/dashboard/rutas", label: "Rutas de aprendizaje", icon: RouteIcon, grupo: "Formación" },
+  { to: "/dashboard", label: "Inicio", icon: HomeIcon, end: true, grupo: "General", modulo: MODULOS.INICIO },
+  { to: "/dashboard/empresas", label: "Empresas", icon: BuildingIcon, grupo: "Organización", modulo: MODULOS.EMPRESAS },
+  { to: "/dashboard/puestos", label: "Puestos", icon: BriefcaseIcon, grupo: "Organización", modulo: MODULOS.PUESTOS },
+  { to: "/dashboard/postulantes", label: "Postulantes", icon: UsersIcon, grupo: "Talento", modulo: MODULOS.POSTULANTES },
+  { to: "/dashboard/cursos", label: "Cursos", icon: BookIcon, grupo: "Formación", modulo: MODULOS.CURSOS },
+  { to: "/dashboard/evaluaciones", label: "Evaluaciones", icon: CheckCircleIcon, grupo: "Formación", modulo: MODULOS.EVALUACIONES },
+  { to: "/dashboard/rutas", label: "Rutas de aprendizaje", icon: RouteIcon, grupo: "Formación", modulo: MODULOS.RUTAS },
 ];
 
 export const NOMBRE_ROL = {

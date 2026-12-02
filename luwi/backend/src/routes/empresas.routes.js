@@ -10,17 +10,9 @@ import { validateSchema } from "../middlewares/validate.middleware.js";
 import { empresaSchema } from "../validators/empresa.validator.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 import { invitarUsuarioValidator } from "../validators/email.validator.js";
-import {
-  invitarAdminEmpresa,
-  invitarRRHH,
-  invitarRRHHEnEmpresa,
-} from "../controllers/email.controller.js";
+import { invitarRRHHEnEmpresa } from "../controllers/email.controller.js";
 import { getUsuariosEmpresa } from "../controllers/usuariosEmpresa.controller.js";
-import {
-  permitir,
-  soloAdminEmpresa,
-  soloAdmin,
-} from "../middlewares/permisos.middleware.js";
+import { permitir } from "../middlewares/permisos.middleware.js";
 
 const router = Router();
 /**
@@ -208,27 +200,16 @@ router.put("/:id", permitir("empresas", "gestionar"), validateSchema(empresaSche
  */
 router.delete("/:id", permitir("empresas", "gestionar"), deleteEmpresa);
 
-router.post(
-  "/:id/invitaciones/admin-empresa",
-  soloAdmin,
-  validateSchema(invitarUsuarioValidator),
-  invitarAdminEmpresa,
-);
-
-router.post(
-  "/invitaciones/rrhh",
-  soloAdminEmpresa,
-  validateSchema(invitarUsuarioValidator),
-  invitarRRHH,
-);
+// Las invitaciones de ADMIN-EMPRESA se quitaron (BD-9): solo quedan tres accesos
+// (ADMIN, RRHH y POSTULANTE). El ADMIN invita a RR. HH. con POST /:id/invitaciones/rrhh.
 
 /**
  * @swagger
  * /api/empresas/{id}/usuarios:
  *   get:
- *     summary: Usuarios del personal de una empresa (ADMIN-EMPRESA y RR. HH.)
+ *     summary: Usuarios de RR. HH. de una empresa (solo ADMIN)
  *     description: >
- *       El ADMIN ve los de cualquier empresa; el resto, solo los de la suya.
+ *       Solo el ADMIN (equipo LUWI) ve los usuarios de cada empresa.
  *       Incluye si ya activaron su cuenta y cuándo vence su invitación.
  *     tags: [Empresas]
  *     security: [{ cookieAuth: [] }]

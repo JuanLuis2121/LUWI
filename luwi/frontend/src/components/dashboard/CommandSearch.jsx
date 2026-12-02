@@ -5,23 +5,28 @@ import { empresasService } from "../../services/empresasService";
 import { puestosService } from "../../services/puestosService";
 import { getCursos } from "../../services/cursosService";
 import { rutasService } from "../../services/rutasService";
+import useAuth from "../../hooks/useAuth";
+import { MODULOS, puedeVer, puedeCrear } from "../../utils/accesos";
 
-// Pantallas y acciones fijas del buscador
+// Pantallas y acciones fijas del buscador. Cada rol ve solo las suyas (utils/accesos.js).
 const DESTINOS = [
-  { label: "Inicio", grupo: "Ir a", to: "/dashboard", icon: HomeIcon },
-  { label: "Empresas", grupo: "Ir a", to: "/dashboard/empresas", icon: BuildingIcon },
-  { label: "Puestos", grupo: "Ir a", to: "/dashboard/puestos", icon: BriefcaseIcon },
-  { label: "Postulantes", grupo: "Ir a", to: "/dashboard/postulantes", icon: BuildingIcon },
-  { label: "Recomendaciones IA", grupo: "Ir a", to: "/dashboard/recomendaciones-ia", icon: CheckCircleIcon },
-  { label: "Cursos", grupo: "Ir a", to: "/dashboard/cursos", icon: BookIcon },
-  { label: "Evaluaciones", grupo: "Ir a", to: "/dashboard/evaluaciones", icon: CheckCircleIcon },
-  { label: "Rutas de aprendizaje", grupo: "Ir a", to: "/dashboard/rutas", icon: RouteIcon },
-  { label: "Nueva empresa", grupo: "Crear", to: "/dashboard/empresas/nuevo", icon: PlusIcon },
-  { label: "Nuevo puesto", grupo: "Crear", to: "/dashboard/puestos/nuevo", icon: PlusIcon },
-  { label: "Nuevo curso", grupo: "Crear", to: "/dashboard/cursos/nuevo", icon: PlusIcon },
-  { label: "Nueva evaluación", grupo: "Crear", to: "/dashboard/evaluaciones/nuevo", icon: PlusIcon },
-  { label: "Nueva ruta de aprendizaje", grupo: "Crear", to: "/dashboard/rutas/nuevo", icon: PlusIcon },
+  { label: "Inicio", grupo: "Ir a", to: "/dashboard", icon: HomeIcon, modulo: MODULOS.INICIO },
+  { label: "Empresas", grupo: "Ir a", to: "/dashboard/empresas", icon: BuildingIcon, modulo: MODULOS.EMPRESAS },
+  { label: "Puestos", grupo: "Ir a", to: "/dashboard/puestos", icon: BriefcaseIcon, modulo: MODULOS.PUESTOS },
+  { label: "Postulantes", grupo: "Ir a", to: "/dashboard/postulantes", icon: BuildingIcon, modulo: MODULOS.POSTULANTES },
+  { label: "Cursos", grupo: "Ir a", to: "/dashboard/cursos", icon: BookIcon, modulo: MODULOS.CURSOS },
+  { label: "Evaluaciones", grupo: "Ir a", to: "/dashboard/evaluaciones", icon: CheckCircleIcon, modulo: MODULOS.EVALUACIONES },
+  { label: "Rutas de aprendizaje", grupo: "Ir a", to: "/dashboard/rutas", icon: RouteIcon, modulo: MODULOS.RUTAS },
+  { label: "Nueva empresa", grupo: "Crear", to: "/dashboard/empresas/nuevo", icon: PlusIcon, modulo: MODULOS.EMPRESAS },
+  { label: "Nuevo puesto", grupo: "Crear", to: "/dashboard/puestos/nuevo", icon: PlusIcon, modulo: MODULOS.PUESTOS },
+  { label: "Nuevo curso", grupo: "Crear", to: "/dashboard/cursos/nuevo", icon: PlusIcon, modulo: MODULOS.CURSOS },
+  { label: "Nueva evaluación", grupo: "Crear", to: "/dashboard/evaluaciones/nuevo", icon: PlusIcon, modulo: MODULOS.EVALUACIONES },
+  { label: "Nueva ruta de aprendizaje", grupo: "Crear", to: "/dashboard/rutas/nuevo", icon: PlusIcon, modulo: MODULOS.RUTAS },
 ];
+
+// "Ir a" se filtra por lo que el rol puede ver; "Crear", por lo que puede crear.
+const destinosDe = (rol) =>
+  DESTINOS.filter((d) => (d.grupo === "Crear" ? puedeCrear(rol, d.modulo) : puedeVer(rol, d.modulo)));
 
 const ORDEN_GRUPOS = ["Ir a", "Crear", "Empresas", "Puestos", "Cursos", "Rutas"];
 const MAX_POR_GRUPO = 4;
@@ -31,13 +36,15 @@ const CACHE_MS = 60_000;
 const normalizar = (t) => (t ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 // Registros de la plataforma, guardados un minuto para no repetir peticiones.
-let cache = { hora: 0, datos: null };
+// La caché es por rol: si cambia la sesión, se vuelve a cargar.
+let cache = { hora: 0, rol: null, datos: null };
 
-async function cargarRegistros() {
-  if (cache.datos && Date.now() - cache.hora < CACHE_MS) return cache.datos;
+async function cargarRegistros(rol) {
+  if (cache.datos && cache.rol === rol && Date.now() - cache.hora < CACHE_MS) return cache.datos;
 
   const [empresas, puestos, cursos, rutas] = await Promise.allSettled([
-    empresasService.list(),
+    // Solo el ADMIN busca entre empresas
+    puedeVer(rol, MODULOS.EMPRESAS) ? empresasService.list() : Promise.resolve([]),
     puestosService.list(),
     getCursos(),
     rutasService.list(),
@@ -52,7 +59,7 @@ async function cargarRegistros() {
     ...ok(rutas).map((r) => ({ key: `r-${id(r)}`, label: r.nombre, detalle: r.puestoTitulo, grupo: "Rutas", to: `/dashboard/rutas/${id(r)}`, icon: RouteIcon })),
   ];
 
-  cache = { hora: Date.now(), datos };
+  cache = { hora: Date.now(), rol, datos };
   return datos;
 }
 
@@ -62,6 +69,9 @@ async function cargarRegistros() {
  */
 export default function CommandSearch() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const rol = user?.rol;
+  const destinos = useMemo(() => destinosDe(rol), [rol]);
   const [texto, setTexto] = useState("");
   const [abierto, setAbierto] = useState(false);
   const [activo, setActivo] = useState(0);
@@ -76,20 +86,20 @@ export default function CommandSearch() {
     if (!abierto) return;
     let activo = true;
     setCargando(true);
-    cargarRegistros()
+    cargarRegistros(rol)
       .then((d) => activo && setRegistros(d))
       .finally(() => activo && setCargando(false));
     return () => {
       activo = false;
     };
-  }, [abierto]);
+  }, [abierto, rol]);
 
   const resultados = useMemo(() => {
     const q = normalizar(texto.trim());
-    if (!q) return DESTINOS;
+    if (!q) return destinos;
 
     const coinciden = (d) => normalizar(`${d.label} ${d.detalle ?? ""}`).includes(q);
-    const fijos = DESTINOS.filter(coinciden);
+    const fijos = destinos.filter(coinciden);
     const porGrupo = {};
     for (const r of registros) {
       if (!coinciden(r)) continue;
@@ -97,7 +107,7 @@ export default function CommandSearch() {
       if (porGrupo[r.grupo].length < MAX_POR_GRUPO) porGrupo[r.grupo].push(r);
     }
     return [...fijos, ...ORDEN_GRUPOS.flatMap((g) => porGrupo[g] ?? [])];
-  }, [texto, registros]);
+  }, [texto, registros, destinos]);
 
   // Atajo Ctrl + K / ⌘ + K
   useEffect(() => {
@@ -169,7 +179,7 @@ export default function CommandSearch() {
           }}
           onFocus={() => setAbierto(true)}
           onKeyDown={alTecla}
-          placeholder="Buscar empresas, puestos, cursos, rutas…"
+          placeholder={puedeVer(rol, MODULOS.EMPRESAS) ? "Buscar empresas, puestos, cursos, rutas…" : "Buscar puestos, cursos, rutas…"}
           aria-label="Buscar en LUWI"
           role="combobox"
           aria-expanded={abierto}

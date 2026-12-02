@@ -11,7 +11,7 @@ import {
 import useAuth from "../../hooks/useAuth";
 import useDashboardAdmin from "../../hooks/useDashboardAdmin";
 import PeriodSelector from "../../components/dashboard/PeriodSelector";
-import ActividadChart from "../../components/dashboard/ActividadChart";
+import ActividadChart, { SERIES_ACTIVIDAD } from "../../components/dashboard/ActividadChart";
 import { PERIODOS, tendencia, actividadPorIntervalo } from "../../utils/periodo";
 
 // Periodo elegido: se recuerda en el navegador
@@ -489,8 +489,9 @@ export default function DashboardHome() {
     return { tendencias: t4, actividad: actividadPorIntervalo(datos.listas, periodo) };
   }, [datos, periodo]);
 
-  // Las cuatro tarjetas siguen el flujo de LUWI: empresa → puesto → ruta → curso.
-  const pasos = [
+  // Las tarjetas siguen el flujo de LUWI: empresa → puesto → ruta → curso.
+  // RR. HH. trabaja dentro de su empresa, así que su flujo empieza en el puesto.
+  const todosLosPasos = [
     {
       key: "empresas",
       paso: "01",
@@ -527,6 +528,12 @@ export default function DashboardHome() {
       progreso: listo ? datos.porcentajePublicado : undefined,
     },
   ];
+  const pasos = (esAdmin ? todosLosPasos : todosLosPasos.filter((p) => p.key !== "empresas")).map((p, i) => ({
+    ...p,
+    paso: String(i + 1).padStart(2, "0"),
+  }));
+  const seriesActividad = esAdmin ? SERIES_ACTIVIDAD : SERIES_ACTIVIDAD.filter((s) => s.key !== "empresas");
+  const recientes = (datos?.recientes ?? []).filter((r) => esAdmin || r.tipo !== "empresa");
 
   return (
     <div className="space-y-6 font-poppins">
@@ -550,11 +557,13 @@ export default function DashboardHome() {
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="flujo-titulo" className="text-[15px] font-semibold text-luwi-profundo">Flujo de preparación</h2>
-            <p className="text-xs text-luwi-texto/75">De la empresa al curso: cada paso habilita el siguiente</p>
+            <p className="text-xs text-luwi-texto/75">
+              {esAdmin ? "De la empresa al curso" : "Del puesto al curso"}: cada paso habilita el siguiente
+            </p>
           </div>
           <PeriodSelector value={periodo} onChange={setPeriodo} />
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-4 xl:gap-6">
+        <div className={`grid grid-cols-2 gap-3 sm:gap-5 xl:gap-6 ${pasos.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
           {pasos.map(({ key, ...card }, i) => (
             <StatCard
               key={key}
@@ -577,7 +586,7 @@ export default function DashboardHome() {
               Formación, procesos y evaluaciones
             </h2>
             <p className="text-xs text-luwi-texto">
-              Cifras calculadas en tiempo real desde la base de datos. Filtra por empresa, puesto o estado del proceso.
+              Cifras calculadas en tiempo real desde la base de datos. Filtra por {esAdmin ? "empresa, puesto" : "puesto"} o estado del proceso.
             </p>
           </div>
 
@@ -730,7 +739,7 @@ export default function DashboardHome() {
         {cargando || !porPeriodo ? (
           <div className="h-52 animate-pulse rounded-2xl bg-luwi-cristal-fondo" />
         ) : (
-          <ActividadChart datos={porPeriodo.actividad} />
+          <ActividadChart datos={porPeriodo.actividad} series={seriesActividad} />
         )}
       </Panel>
 
@@ -763,7 +772,7 @@ export default function DashboardHome() {
         </Panel>
 
         <Panel title="Actividad reciente" subtitle="Últimos registros creados" icon={ClockIcon} className="md:col-span-2 xl:col-span-1">
-          <ActividadReciente recientes={datos?.recientes ?? []} cargando={cargando} />
+          <ActividadReciente recientes={recientes} cargando={cargando} />
         </Panel>
       </div>
     </div>
