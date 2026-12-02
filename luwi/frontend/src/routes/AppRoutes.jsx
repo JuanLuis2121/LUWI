@@ -15,6 +15,7 @@ import EvaluacionesListPage from "../pages/evaluaciones/EvaluacionesListPage";
 import EvaluacionPreguntasPage from "../pages/evaluaciones/EvaluacionPreguntasPage";
 import FichaPostulantePage from "../pages/postulantes/FichaPostulantePage";
 import PipelinePage from "../pages/candidatos/PipelinePage";
+import CompetenciasPage from "../pages/competencias/CompetenciasPage";
 import RutasListPage from "../pages/rutas/RutasListPage";
 import RutaFormPage from "../pages/rutas/RutaFormPage";
 import PostulanteLayout from "../layouts/PostulanteLayout";
@@ -22,6 +23,7 @@ import PostulanteInicio from "../pages/postulante/PostulanteInicio";
 import MiFormacion from "../pages/postulante/MiFormacion";
 import CursoPostulante from "../pages/postulante/CursoPostulante";
 import MiPerfil from "../pages/postulante/MiPerfil";
+import EvaluacionPreviaPostulante from "../pages/postulante/EvaluacionPreviaPostulante";
 import RequireAuth from "./RequireAuth";
 import { ROLES, ROLES_ADMINISTRATIVOS } from "../utils/roles";
 import useAuth from "../hooks/useAuth";
@@ -53,7 +55,11 @@ export default function AppRoutes() {
         <Route path="/dashboard" element={<DashboardLayout />}>
           <Route index element={<DashboardHome />} />
           {/* Empresas: solo el ADMIN (equipo LUWI) */}
-          <Route element={<RequireAuth roles={[ROLES.ADMIN]} />}>{crudRoutes(empresasConfig)}</Route>
+          <Route element={<RequireAuth roles={[ROLES.ADMIN]} />}>
+            {crudRoutes(empresasConfig)}
+            {/* Catálogo de competencias (FE-15): solo el ADMIN */}
+            <Route path="/dashboard/competencias" element={<CompetenciasPage />} />
+          </Route>
           {crudRoutes(puestosConfigPara(user?.rol))}
           <Route path="/dashboard/cursos" element={<CursosListPage />} />
           <Route path="/dashboard/cursos/nuevo" element={<CursoFormPage mode="create" />} />
@@ -85,6 +91,7 @@ export default function AppRoutes() {
             element={<CursoPostulante />}
           />
           <Route path="/mi-perfil" element={<MiPerfil />} />
+          <Route path="/evaluacion-previa" element={<EvaluacionPreviaPostulante />} />
         </Route>
       </Route>
 

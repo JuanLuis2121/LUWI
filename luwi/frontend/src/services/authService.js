@@ -63,9 +63,6 @@ async function post(path, body, fallback) {
   return data;
 }
 
-export const registerUser = (payload) =>
-  post("/auth/register", payload, "Error al registrar usuario");
-
 // La API devuelve { message, user: { id, nombre, email, rol, empresa } }.
 // Se adapta el rol para su uso en las rutas y pantallas del frontend.
 export async function loginUser(payload) {

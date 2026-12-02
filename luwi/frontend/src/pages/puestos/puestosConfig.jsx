@@ -5,6 +5,20 @@ import { Badge, Bubble } from "../../components/AdminUI";
 import { BriefcaseIcon } from "../../components/dashboard/icons";
 import { DrawerField } from "../../components/ui/Drawer";
 import { esAdmin } from "../../utils/accesos";
+import { getCompetencias } from "../../services/competenciasService";
+
+// Nombres de las competencias del puesto, para la vista rápida.
+const ListaCompetencias = ({ puesto }) => {
+  const info = puesto.competenciasInfo ?? [];
+  if (info.length === 0) return "Sin competencias asignadas";
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {info.map((c) => (
+        <Badge key={c._id}>{c.nombre}</Badge>
+      ))}
+    </span>
+  );
+};
 
 const empresaNombre = (i, lookups) =>
   lookups.empresas?.find((e) => e.id === i.empresaId)?.nombre ?? "—";
@@ -25,7 +39,7 @@ export const puestosConfig = {
     view: "Detalle del puesto",
   },
   service: puestosService,
-  lookups: { empresas: () => empresasService.list() },
+  lookups: { empresas: () => empresasService.list(), competencias: () => getCompetencias() },
   searchText: (i, lookups) =>
     `${i.titulo} ${empresaNombre(i, lookups)} ${i.descripcion}`,
 
@@ -66,9 +80,7 @@ export const puestosConfig = {
         <span className="whitespace-pre-line">{i.requisitos}</span>
       </DrawerField>
       <DrawerField label="Competencias">
-        {Array.isArray(i.competencias) && i.competencias.length
-          ? `${i.competencias.length} ${i.competencias.length === 1 ? "competencia asignada" : "competencias asignadas"}`
-          : "Sin competencias asignadas"}
+        <ListaCompetencias puesto={i} />
       </DrawerField>
     </dl>
   ),
@@ -147,6 +159,14 @@ export const puestosConfig = {
       required: true,
       requiredMsg: "Indica los requisitos del puesto.",
     },
+    {
+      // FE-6: la IA arma la evaluación previa con estas competencias.
+      name: "competencias",
+      label: "Competencias que exige el puesto",
+      type: "competencias",
+      optionsFrom: "competencias",
+      extrasKey: "competenciasInfo",
+    },
   ],
 };
 // ---------------------------------------------------------------------------
@@ -164,7 +184,7 @@ export const puestosConfigPara = (rol) => {
     ...puestosConfig,
     subtitle: "Administra los puestos de trabajo de tu empresa.",
     searchPlaceholder: "Buscar por título o descripción",
-    lookups: {},
+    lookups: { competencias: () => getCompetencias() },
     searchText: (i) => `${i.titulo} ${i.descripcion}`,
     subtitleOf: () => "Tu empresa",
     filters: (puestosConfig.filters ?? []).filter((f) => f.key !== "empresa"),
@@ -180,9 +200,7 @@ export const puestosConfigPara = (rol) => {
           <span className="whitespace-pre-line">{i.requisitos}</span>
         </DrawerField>
         <DrawerField label="Competencias">
-          {cuantasCompetencias(i)
-            ? `${cuantasCompetencias(i)} ${cuantasCompetencias(i) === 1 ? "competencia asignada" : "competencias asignadas"}`
-            : "Sin competencias asignadas"}
+          <ListaCompetencias puesto={i} />
         </DrawerField>
       </dl>
     ),

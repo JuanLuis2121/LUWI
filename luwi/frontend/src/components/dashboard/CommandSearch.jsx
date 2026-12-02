@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, HomeIcon, PlusIcon, CheckCircleIcon } from "./icons";
+import { BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, HomeIcon, PlusIcon, CheckCircleIcon, SparkIcon } from "./icons";
+import { UsersIcon } from "../pipeline/Piezas";
 import { empresasService } from "../../services/empresasService";
 import { puestosService } from "../../services/puestosService";
 import { getCursos } from "../../services/cursosService";
@@ -13,7 +14,8 @@ const DESTINOS = [
   { label: "Inicio", grupo: "Ir a", to: "/dashboard", icon: HomeIcon, modulo: MODULOS.INICIO },
   { label: "Empresas", grupo: "Ir a", to: "/dashboard/empresas", icon: BuildingIcon, modulo: MODULOS.EMPRESAS },
   { label: "Puestos", grupo: "Ir a", to: "/dashboard/puestos", icon: BriefcaseIcon, modulo: MODULOS.PUESTOS },
-  { label: "Postulantes", grupo: "Ir a", to: "/dashboard/postulantes", icon: BuildingIcon, modulo: MODULOS.POSTULANTES },
+  { label: "Competencias", grupo: "Ir a", to: "/dashboard/competencias", icon: SparkIcon, modulo: MODULOS.COMPETENCIAS },
+  { label: "Postulantes", grupo: "Ir a", to: "/dashboard/postulantes", icon: UsersIcon, modulo: MODULOS.POSTULANTES },
   { label: "Cursos", grupo: "Ir a", to: "/dashboard/cursos", icon: BookIcon, modulo: MODULOS.CURSOS },
   { label: "Evaluaciones", grupo: "Ir a", to: "/dashboard/evaluaciones", icon: CheckCircleIcon, modulo: MODULOS.EVALUACIONES },
   { label: "Rutas de aprendizaje", grupo: "Ir a", to: "/dashboard/rutas", icon: RouteIcon, modulo: MODULOS.RUTAS },

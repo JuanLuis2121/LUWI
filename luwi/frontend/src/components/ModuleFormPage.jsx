@@ -6,10 +6,21 @@ import { ChevronLeftIcon } from "./dashboard/icons";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Campos que guardan una lista (por ejemplo, las competencias de un puesto).
+const esLista = (field) => field.type === "competencias";
+const vacio = (field) => (esLista(field) ? [] : "");
+
 function validate(fields, values) {
   const errors = {};
 
   for (const field of fields) {
+    if (esLista(field)) {
+      if (field.required && !(values[field.name]?.length > 0)) {
+        errors[field.name] = field.requiredMsg || "Selecciona al menos una opción.";
+      }
+      continue;
+    }
+
     const value = String(values[field.name] ?? "").trim();
 
     if (field.required && !value) {
@@ -64,10 +75,11 @@ export default function ModuleFormPage({ config, mode }) {
   const readOnly = mode === "view";
 
   const [values, setValues] = useState(() =>
-    Object.fromEntries(fields.map((field) => [field.name, ""])),
+    Object.fromEntries(fields.map((field) => [field.name, vacio(field)])),
   );
 
   const [lookups, setLookups] = useState({});
+  const [registro, setRegistro] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -99,9 +111,10 @@ export default function ModuleFormPage({ config, mode }) {
           if (!item) {
             setNotFound(true);
           } else {
+            setRegistro(item);
             setValues(
               Object.fromEntries(
-                fields.map((field) => [field.name, item[field.name] ?? ""]),
+                fields.map((field) => [field.name, item[field.name] ?? vacio(field)]),
               ),
             );
           }
@@ -152,11 +165,9 @@ export default function ModuleFormPage({ config, mode }) {
     const payload = Object.fromEntries(
       fields.map((field) => [
         field.name,
-        String(values[field.name] ?? "").trim(),
+        esLista(field) ? values[field.name] ?? [] : String(values[field.name] ?? "").trim(),
       ]),
     );
-
-    console.log("Datos enviados al backend:", payload);
 
     setSaving(true);
 
@@ -264,8 +275,13 @@ export default function ModuleFormPage({ config, mode }) {
                 value={values[field.name]}
                 error={errors[field.name]}
                 options={
-                  field.type === "select" ? getOptions(field, lookups) : []
+                  field.type === "select"
+                    ? getOptions(field, lookups)
+                    : esLista(field)
+                      ? lookups[field.optionsFrom] || []
+                      : []
                 }
+                extras={esLista(field) ? registro?.[field.extrasKey] ?? [] : []}
                 disabled={readOnly}
                 onChange={handleChange}
               />
@@ -292,6 +308,9 @@ export default function ModuleFormPage({ config, mode }) {
           </div>
         </form>
       )}
+
+      {/* Secciones extra del detalle (por ejemplo, los usuarios de una empresa) */}
+      {mode === "view" && registro && config.viewExtra?.(registro)}
     </div>
   );
 }

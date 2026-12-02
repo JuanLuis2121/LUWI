@@ -21,6 +21,9 @@ export const BriefcaseIcon = (p) => (
 export const BookIcon = (p) => (
   <svg {...base} {...p}><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z" /><path d="M4 19a2 2 0 012-2h13" /></svg>
 );
+export const SparkIcon = (p) => (
+  <svg {...base} {...p}><path d="M12 3l2.2 5.3L19.5 10l-5.3 2.2L12 17.5l-2.2-5.3L4.5 10l5.3-1.7L12 3z" /><path d="M19 16l.8 1.9L21.7 19l-1.9.8L19 21.7l-.8-1.9-1.9-.8 1.9-1.1L19 16z" /></svg>
+);
 export const RouteIcon = (p) => (
   <svg {...base} {...p}><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7" /></svg>
 );

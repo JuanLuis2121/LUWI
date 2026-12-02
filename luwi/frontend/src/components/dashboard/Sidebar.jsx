@@ -1,9 +1,9 @@
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import AnimatedBackground from "../core/AnimatedBackground";
 import Logo from "../Logo";
 import useAuth from "../../hooks/useAuth";
 import {
-  HomeIcon, BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, LogoutIcon, CloseIcon, CheckCircleIcon,
+  HomeIcon, BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, LogoutIcon, CloseIcon, CheckCircleIcon, SparkIcon,
 } from "./icons";
 import { UsersIcon } from "../pipeline/Piezas";
 import { MODULOS } from "../../utils/accesos";
@@ -14,6 +14,7 @@ export const MENU_ITEMS = [
   { to: "/dashboard", label: "Inicio", icon: HomeIcon, end: true, grupo: "General", modulo: MODULOS.INICIO },
   { to: "/dashboard/empresas", label: "Empresas", icon: BuildingIcon, grupo: "Organización", modulo: MODULOS.EMPRESAS },
   { to: "/dashboard/puestos", label: "Puestos", icon: BriefcaseIcon, grupo: "Organización", modulo: MODULOS.PUESTOS },
+  { to: "/dashboard/competencias", label: "Competencias", icon: SparkIcon, grupo: "Organización", modulo: MODULOS.COMPETENCIAS },
   { to: "/dashboard/postulantes", label: "Postulantes", icon: UsersIcon, grupo: "Talento", modulo: MODULOS.POSTULANTES },
   { to: "/dashboard/cursos", label: "Cursos", icon: BookIcon, grupo: "Formación", modulo: MODULOS.CURSOS },
   { to: "/dashboard/evaluaciones", label: "Evaluaciones", icon: CheckCircleIcon, grupo: "Formación", modulo: MODULOS.EVALUACIONES },
@@ -43,7 +44,7 @@ function agrupar(items) {
   return grupos;
 }
 
-export default function Sidebar({ open, onClose, onLogout, items = MENU_ITEMS, mostrarIA = false }) {
+export default function Sidebar({ open, onClose, onLogout, items = MENU_ITEMS }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const current = items.find(({ to, end }) => (end ? pathname === to : pathname.startsWith(to)))?.to;
@@ -130,27 +131,6 @@ export default function Sidebar({ open, onClose, onLogout, items = MENU_ITEMS, m
             </div>
           ))}
         </nav>
-
-        {/* Acceso rápido al módulo de Recomendaciones de IA */}
-        {mostrarIA && (
-          <Link
-            to="/dashboard/recomendaciones-ia"
-            onClick={onClose}
-            className="group relative mb-3 mt-4 block overflow-hidden rounded-2xl border border-luwi-fawn/25 bg-luwi-antique/[0.07] p-4 transition hover:border-luwi-fawn/50 hover:bg-luwi-antique/[0.11] [@media(max-height:920px)]:hidden"
-          >
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-luwi-fawn/25 blur-2xl" />
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-colonial-fawn text-luwi-profundo shadow-sm">
-              <SparkIcon className="h-5 w-5" />
-            </span>
-            <p className="relative mt-3 text-sm font-semibold text-white">Recomendaciones IA</p>
-            <p className="relative mt-1 text-xs leading-relaxed text-luwi-antique/70">
-              Sugiere cursos del catálogo según brechas del puesto.
-            </p>
-            <span className="relative mt-3 inline-flex items-center gap-1 rounded-full bg-luwi-fawn/20 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-luwi-antique transition group-hover:bg-luwi-fawn/30">
-              Abrir módulo →
-            </span>
-          </Link>
-        )}
 
         {/* Usuario + cerrar sesión */}
         <div className="relative mt-3 flex items-center gap-3 rounded-2xl bg-luwi-antique/[0.08] p-2.5 ring-1 ring-luwi-fawn/25">

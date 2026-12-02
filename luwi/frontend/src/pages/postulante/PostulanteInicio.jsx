@@ -5,6 +5,7 @@ import RadialGauge from "../../components/dashboard/RadialGauge";
 import Panel from "../../components/dashboard/Panel";
 import { Aviso, Cargando, ErrorCarga, MENSAJE_SUSPENDIDO } from "../../components/postulante/Avisos";
 import TuCamino from "../../components/postulante/TuCamino";
+import TarjetaEvaluacionPrevia from "../../components/postulante/TarjetaEvaluacionPrevia";
 import LogrosGrid from "../../components/postulante/LogrosGrid";
 import { CheckInAnimo, ConsejoDelDia, MetaSemanal, OpcionesChips, RachaSemana } from "../../components/postulante/Habitos";
 import { ArrowRightIcon, BookIcon, BriefcaseIcon, BuildingIcon, CheckIcon, ClockIcon, TrendUpIcon } from "../../components/dashboard/icons";
@@ -244,6 +245,9 @@ export default function PostulanteInicio() {
   return (
     <div className="space-y-6">
       {suspendido && <Aviso>{MENSAJE_SUSPENDIDO}</Aviso>}
+
+      {/* FE-8: evaluación previa pendiente (solo aparece si RR. HH. la habilitó) */}
+      <TarjetaEvaluacionPrevia />
 
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <Bienvenida nombre={nombre} datos={datos} asignacion={asignacion} suspendido={suspendido} racha={espacio.racha} />
