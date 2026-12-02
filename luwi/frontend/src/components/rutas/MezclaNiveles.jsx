@@ -32,7 +32,7 @@ export default function MezclaNiveles({ rutas, onFiltrarSinCursos }) {
 
   return (
     <section className="flex flex-col rounded-[28px] border border-white bg-white/90 p-6 shadow-[0_14px_40px_-28px_rgba(17,22,82,0.6)]">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-luwi-tecno">Mezcla de niveles</h2>
+      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-luwi-tecno">Niveles de los cursos</h2>
       <p className="mt-0.5 text-sm text-luwi-texto">Cursos en todas las rutas</p>
 
       <div className="mt-4 flex items-center gap-5">

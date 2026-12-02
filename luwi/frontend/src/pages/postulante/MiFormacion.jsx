@@ -75,7 +75,6 @@ function CursoItem({ curso, situacion, asignacionId, suspendido, ultimo, indice 
       )}
 
       <span className={`relative z-10 mt-5 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-base font-bold ${NUMERO[situacion]}`}>
-        {situacion === "actual" && !reducido && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-2xl bg-luwi-tecno/25 [animation-duration:2.2s]" />}
         <span className="relative">{revisado ? <CheckIcon className="h-6 w-6" /> : bloqueado ? <LockIcon className="h-5 w-5" /> : curso.orden}</span>
       </span>
 
@@ -88,14 +87,6 @@ function CursoItem({ curso, situacion, asignacionId, suspendido, ultimo, indice 
             : "border-white bg-white/90 shadow-[0_10px_30px_-18px_rgba(17,22,82,0.4)] hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(17,22,82,0.5)]"
         }`}
       >
-        {situacion === "actual" && (
-          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-luwi-tecno/10 blur-2xl" />
-        )}
-        {revisado && (
-          <span aria-hidden="true" className="pointer-events-none absolute -right-3 -top-3 text-6xl opacity-[0.08]">
-            🏆
-          </span>
-        )}
 
         <div className="relative flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -111,7 +102,7 @@ function CursoItem({ curso, situacion, asignacionId, suspendido, ultimo, indice 
         {/* Por qué se le asignó este curso (FE-12). Solo llega en planes personalizados. */}
         {curso.motivo && (
           <p className="relative mt-3 rounded-xl border border-luwi-fawn/40 bg-luwi-antique/50 px-3.5 py-2.5 text-[13px] leading-relaxed text-luwi-profundo">
-            <span className="mr-1 font-semibold text-luwi-fawn-deep">Por qué este curso:</span>
+            <span className="mr-1 font-semibold text-luwi-fawn-deep">Por qué te lo asignaron:</span>
             {curso.motivo}
           </p>
         )}
@@ -186,19 +177,18 @@ export default function MiFormacion() {
     <div className="space-y-6">
       <PageHeader
         icon={BookIcon}
-        seccion="Tu ruta"
         title="Mi formación"
         subtitle={
           !asignacion
-            ? "Tu ruta de formación"
+            ? "Aquí verás tus cursos cuando Recursos Humanos te los asigne."
             : asignacion.origen === "PERSONALIZADA"
-              ? "Plan personalizado según tu evaluación previa. Cada curso indica por qué te lo asignaron."
+              ? "Cursos elegidos según tu evaluación previa."
               : asignacion.ruta.nombre
         }
         stats={
           resumen
             ? [
-                { label: "Avance general", value: `${asignacion.porcentaje}%` },
+                { label: "Avance", value: `${asignacion.porcentaje}%` },
                 { label: "Cursos completados", value: `${resumen.completados} de ${resumen.cursos.length}` },
                 { label: "Duración total", value: formatoHoras(resumen.horasTotales) },
                 { label: "Horas restantes", value: formatoHoras(resumen.horasRestantes) },
@@ -211,11 +201,10 @@ export default function MiFormacion() {
 
       {suspendido ? <Aviso>{MENSAJE_SUSPENDIDO}</Aviso> : avisoNavegacion && <Aviso>{avisoNavegacion}</Aviso>}
 
-      {datos && !asignacion && <Aviso>Recursos Humanos todavía no te ha asignado una ruta.</Aviso>}
 
       {asignacion && (
         <>
-          <TuCamino resumen={resumen} titulo="Mapa de tu ruta" subtitulo={asignacion.ruta.descripcion || `Vas en el ${asignacion.porcentaje}% de tu ruta`} />
+          <TuCamino resumen={resumen} subtitulo={`Vas en el ${asignacion.porcentaje}%`} />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div role="tablist" aria-label="Filtrar cursos" className="inline-flex flex-wrap gap-1 rounded-2xl bg-white/90 p-1.5 shadow-[0_10px_30px_-20px_rgba(17,22,82,0.4)] ring-1 ring-white">
@@ -253,8 +242,7 @@ export default function MiFormacion() {
 
           {visibles.length === 0 ? (
             <div className="rounded-[24px] border border-white bg-white/80 px-6 py-12 text-center">
-              <p className="text-3xl">{filtro === "hechos" ? "🌱" : "✨"}</p>
-              <p className="mt-2 text-sm font-semibold text-luwi-profundo">
+              <p className="text-sm font-semibold text-luwi-profundo">
                 {filtro === "hechos" ? "Aún no completas ningún curso" : filtro === "bloqueados" ? "No tienes cursos bloqueados" : "No hay cursos aquí"}
               </p>
               <p className="mt-1 text-xs text-luwi-texto/75">

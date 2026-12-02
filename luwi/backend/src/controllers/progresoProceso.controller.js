@@ -41,7 +41,11 @@ export async function obtenerProgresoProceso(req, res) {
 
     const perfil = await perfilDeSesion(req);
     const proceso = await ProcesoFormacion.findById(procesoId)
-      .populate("candidato", "nombre correo")
+      .populate({
+        path: "candidato",
+        select: "nombre correo usuario",
+        populate: { path: "usuario", select: "estadoCuenta" },
+      })
       .populate("empresa", "nombre")
       .populate("puesto", "titulo")
       .lean();
@@ -61,6 +65,8 @@ export async function obtenerProgresoProceso(req, res) {
               id: String(proceso.candidato._id),
               nombre: proceso.candidato.nombre,
               correo: proceso.candidato.correo,
+              // Para saber si todavía hace falta el enlace de activación
+              estadoCuenta: proceso.candidato.usuario?.estadoCuenta ?? null,
             }
           : null,
         empresa: proceso.empresa

@@ -84,21 +84,18 @@ export default function AntesYDespuesFicha({ resultadoPrevio, asignacion, progre
             <TrendUpIcon className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">
-              Evolución del postulante
-            </p>
             <h2 id="antes-despues-titulo" className="text-xl font-extrabold text-luwi-profundo">
-              Antes y después por competencia
+              Antes y después
             </h2>
             <p className="mt-0.5 text-xs text-luwi-texto">
-              Compara el dominio inicial detectado en la evaluación previa frente al avance actual en los cursos que refuerzan cada competencia.
+              Resultado de la evaluación previa y avance en los cursos de cada competencia.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <span className="rounded-xl bg-luwi-panel px-3 py-1.5 text-xs font-semibold text-luwi-profundo ring-1 ring-inset ring-luwi-linea">
-            Diagnóstico inicial: <strong>{promedioAntes}%</strong>
+            Evaluación previa: <strong>{promedioAntes}%</strong>
           </span>
           {promedioAvance != null && (
             <span className="rounded-xl bg-luwi-cristal px-3 py-1.5 text-xs font-bold text-luwi-medio">
@@ -119,15 +116,15 @@ export default function AntesYDespuesFicha({ resultadoPrevio, asignacion, progre
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm font-extrabold text-luwi-profundo">{f.nombre}</h3>
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ring-inset ${nv.cls}`}>
-                  Inicial: {nv.texto}
+                  {nv.texto}
                 </span>
               </div>
 
               {/* Barra ANTES */}
               <div className="mt-3">
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="font-medium text-luwi-texto">Antes (evaluación previa)</span>
-                  <span className="font-bold text-luwi-profundo">{f.antesPct}%</span>
+                  <span className="font-medium text-luwi-texto">Antes</span>
+                  <span className="font-bold text-luwi-profundo">{Math.round(f.antesPct)}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-luwi-antique">
                   <div

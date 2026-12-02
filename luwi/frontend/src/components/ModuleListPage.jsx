@@ -206,7 +206,6 @@ export default function ModuleListPage({ config }) {
     </ActionButton>
   );
 
-  const columnasTotales = columns.length + 2;
 
   return (
     <div>
@@ -228,7 +227,7 @@ export default function ModuleListPage({ config }) {
         <div className="space-y-3 border-b border-luwi-linea/70 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <div ref={searchRef} className="min-w-0 flex-1 basis-64">
-              <SearchBox value={query} onChange={setQuery} placeholder={`${config.searchPlaceholder}  ( / )`} className="w-full max-w-md" />
+              <SearchBox value={query} onChange={setQuery} placeholder={config.searchPlaceholder} className="w-full max-w-md" />
             </div>
             {definicionFiltros.map((f) => (
               <FilterMenu
@@ -334,16 +333,6 @@ export default function ModuleListPage({ config }) {
                   );
                 })}
               </tbody>
-              {config.quickView && (
-                <tfoot>
-                  <tr>
-                    <td colSpan={columnasTotales} className="px-6 py-3 text-xs text-luwi-texto/60">
-                      Haz clic en una fila para verla al lado · <kbd className="font-sans font-semibold">/</kbd> buscar ·{" "}
-                      <kbd className="font-sans font-semibold">N</kbd> nuevo · <kbd className="font-sans font-semibold">Esc</kbd> quitar selección
-                    </td>
-                  </tr>
-                </tfoot>
-              )}
             </table>
           </div>
         )}

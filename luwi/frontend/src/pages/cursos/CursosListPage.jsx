@@ -598,9 +598,8 @@ export default function CursosListPage() {
     <div>
       <PageHeader
         icon={BookIcon}
-        seccion="Formación"
         title="Cursos"
-        subtitle="Prepara los cursos, sus unidades y publícalos para usarlos en las rutas."
+        subtitle="Crea los cursos, agrega sus unidades y publícalos."
         stats={
           loading
             ? []
@@ -619,7 +618,7 @@ export default function CursosListPage() {
         <div className="space-y-3 border-b border-luwi-linea/70 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <div ref={buscarRef} className="min-w-0 flex-1 basis-56">
-              <SearchBox value={query} onChange={setQuery} placeholder="Buscar por título o competencia  ( / )" className="w-full" />
+              <SearchBox value={query} onChange={setQuery} placeholder="Buscar por título o competencia" className="w-full" />
             </div>
             <FilterMenu label="Nivel" options={OPCIONES_NIVEL} value={niveles} onChange={setNiveles} />
             <FilterMenu label="Alcance" options={OPCIONES_ALCANCE} value={alcances} onChange={setAlcances} />
@@ -665,12 +664,6 @@ export default function CursosListPage() {
 
         {contenido}
 
-        {!loading && visibles.length > 0 && (
-          <p className="border-t border-luwi-linea/60 px-6 py-3 text-xs text-luwi-texto/60">
-            Haz clic en un curso para verlo al lado · <kbd className="font-sans font-semibold">/</kbd> buscar ·{" "}
-            <kbd className="font-sans font-semibold">N</kbd> nuevo · <kbd className="font-sans font-semibold">Esc</kbd> quitar selección
-          </p>
-        )}
       </TableCard>
 
       {/* Acciones masivas */}

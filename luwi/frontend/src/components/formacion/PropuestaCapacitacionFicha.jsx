@@ -276,14 +276,11 @@ export default function PropuestaCapacitacionFicha({
             <SparkIcon className="h-5 w-5" />
           </span>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">
-              Capacitación personalizada · IA + RR. HH.
-            </p>
             <h2 id="propuesta-cap-titulo" className="text-xl font-extrabold text-luwi-profundo">
               Propuesta de capacitación
             </h2>
             <p className="mt-1 text-xs text-luwi-texto">
-              Cuando el postulante complete la evaluación previa, aquí podrás generar la propuesta personalizada de cursos según sus brechas y aprobarla con un clic.
+              Disponible cuando el postulante envíe su evaluación previa.
             </p>
           </div>
         </div>
@@ -305,10 +302,7 @@ export default function PropuestaCapacitacionFicha({
             <SparkIcon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">
-              Capacitación personalizada · IA + RR. HH.
-            </p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 id="propuesta-cap-titulo" className="text-xl font-extrabold text-luwi-profundo">
                 Propuesta de capacitación
               </h2>
@@ -329,11 +323,10 @@ export default function PropuestaCapacitacionFicha({
                 </span>
               )}
 
-              {/* Etiqueta obligatoria FE-10 cuando viene del respaldo por reglas */}
+              {/* Si no salió de la IA, se indica con una etiqueta neutra */}
               {propuesta?.origen === "REGLAS" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
-                  <Icon name="alert" className="h-3.5 w-3.5" />
-                  Generada por respaldo de reglas
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-luwi-antique px-2.5 py-1 text-[11px] font-bold text-luwi-fawn-deep ring-1 ring-inset ring-luwi-fawn/45">
+                  Según las brechas
                 </span>
               )}
               {propuesta?.origen === "IA" && (
@@ -344,7 +337,7 @@ export default function PropuestaCapacitacionFicha({
               )}
             </div>
             <p className="mt-0.5 text-xs text-luwi-texto">
-              Revisa los cursos sugeridos para cubrir las brechas detectadas, ajusta el orden o quita los que no apliquen y aprueba para asignar la capacitación.
+              Cursos sugeridos para sus brechas. Puedes ordenarlos o quitarlos antes de aprobar.
             </p>
           </div>
         </div>
@@ -377,10 +370,10 @@ export default function PropuestaCapacitacionFicha({
               <SparkIcon className="h-6 w-6" />
             </span>
             <p className="mt-3 text-sm font-extrabold text-luwi-profundo">
-              Preparando propuesta de capacitación…
+              Preparando la propuesta…
             </p>
             <p className="mt-1 max-w-md text-xs text-luwi-texto">
-              Seleccionando los cursos publicados del catálogo que mejor cubren las competencias con brecha o dominio parcial.
+              Puede tardar unos segundos.
             </p>
           </div>
         ) : brechas.length === 0 && !propuesta ? (
@@ -389,7 +382,7 @@ export default function PropuestaCapacitacionFicha({
               El postulante domina todas las competencias evaluadas
             </p>
             <p className="mt-1 text-xs text-luwi-texto">
-              No se detectaron brechas ni competencias parciales en la evaluación previa, por lo que no requiere una propuesta de capacitación obligatoria.
+              No necesita capacitación adicional.
             </p>
           </div>
         ) : !propuesta || propuesta.estado === "DESCARTADA" ? (
@@ -401,7 +394,7 @@ export default function PropuestaCapacitacionFicha({
                   : `Listo para generar capacitación para ${brechas.length} ${brechas.length === 1 ? "competencia" : "competencias"} por reforzar`}
               </p>
               <p className="mt-1 text-xs text-luwi-texto">
-                La IA propondrá cursos del catálogo publicado con su orden y motivo. Nada se asigna al postulante hasta que tú la apruebes.
+                Se proponen cursos que cubren sus brechas. Nada se asigna hasta que la apruebes.
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {brechas.map((b) => (
@@ -413,7 +406,7 @@ export default function PropuestaCapacitacionFicha({
                         : "bg-luwi-antique text-luwi-fawn-deep ring-luwi-fawn/45"
                     }`}
                   >
-                    {b.nombre} ({b.porcentaje}%)
+                    {b.nombre} ({Math.round(b.porcentaje ?? 0)}%)
                   </span>
                 ))}
               </div>
@@ -421,7 +414,7 @@ export default function PropuestaCapacitacionFicha({
 
             <ActionButton variant="primary" disabled={!procesoActivo || ocupado} onClick={() => manejarGenerar(false)}>
               <SparkIcon className="h-4 w-4" />
-              Generar propuesta con IA
+              Generar propuesta
             </ActionButton>
           </div>
         ) : esPendiente ? (
@@ -435,7 +428,7 @@ export default function PropuestaCapacitacionFicha({
                   {modificada && <span className="ml-2 text-luwi-medio">(cambios sin guardar)</span>}
                 </p>
                 <p className="mt-0.5 text-luwi-texto">
-                  Al aprobar, se crea la asignación personalizada y el primer curso queda habilitado automáticamente.
+                  Al aprobarla, el postulante podrá empezar el primer curso.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -510,7 +503,7 @@ export default function PropuestaCapacitacionFicha({
 
                           <div className="mt-2.5">
                             <label className="sr-only" htmlFor={`motivo-${cid}-${idx}`}>
-                              Motivo de recomendación
+                              Motivo
                             </label>
                             <input
                               id={`motivo-${cid}-${idx}`}

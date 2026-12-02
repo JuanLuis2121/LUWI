@@ -25,7 +25,7 @@ export const VISTAS = {
     ),
   },
   mapa: {
-    label: "Mapa",
+    label: "Camino",
     icon: (p) => (
       <svg {...trazo} {...p}>
         <circle cx="5" cy="17" r="2.2" />
@@ -36,7 +36,7 @@ export const VISTAS = {
     ),
   },
   kanban: {
-    label: "Kanban",
+    label: "Tablero",
     icon: (p) => (
       <svg {...trazo} {...p}>
         <rect x="3" y="3" width="5" height="18" rx="1.5" />

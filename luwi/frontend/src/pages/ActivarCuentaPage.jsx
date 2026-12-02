@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
+import useTituloPagina from "../hooks/useTituloPagina";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import FormMessage from "../components/FormMessage";
@@ -41,6 +42,7 @@ function Check({ ok }) {
  * indicar su nombre completo: el campo aparece solo si el backend lo pide.
  */
 export default function ActivarCuentaPage() {
+  useTituloPagina("Activar cuenta");
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const token = (params.get("token") ?? "").trim().toLowerCase();

@@ -18,10 +18,11 @@ const empresaSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
-    // Opcional: el formulario de empresas no la pide.
+    // Ya no se usa: la empresa no inicia sesión, entran sus usuarios de RR. HH.
+    // Se conserva opcional para no romper las empresas que ya la tienen guardada.
     password: {
       type: String,
-      required: true,
+      required: false,
       select: false, // No incluir el password en las consultas por defecto
     },
     puestos: [

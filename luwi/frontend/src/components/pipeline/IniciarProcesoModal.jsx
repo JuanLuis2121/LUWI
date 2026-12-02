@@ -51,7 +51,7 @@ export default function IniciarProcesoModal({ tarjeta, puestos, continuarConRuta
       bloqueado={guardando}
       icon={PlayIcon}
       title="Iniciar proceso de formación"
-      subtitle={`${tarjeta.nombre} pasará a la etapa “Por asignar ruta”.`}
+      subtitle={`${tarjeta.nombre} pasará a la etapa “Por asignar cursos”.`}
       footer={
         <>
           <ActionButton onClick={onClose} disabled={guardando}>
@@ -100,7 +100,7 @@ export default function IniciarProcesoModal({ tarjeta, puestos, continuarConRuta
       )}
       {error && <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-600">{error}</p>}
       <p className="mt-3 text-xs text-luwi-texto/70">
-        Después podrás asignarle la ruta de aprendizaje de ese puesto.
+        Después podrás generarle la evaluación previa desde su ficha.
       </p>
     </ModalLuwi>
   );

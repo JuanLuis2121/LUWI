@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Sidebar, { MENU_ITEMS } from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import CreateMenu from "../components/dashboard/CreateMenu";
@@ -7,6 +7,7 @@ import CommandSearch from "../components/dashboard/CommandSearch";
 import NotificationBell from "../components/dashboard/NotificationBell";
 import useAuth from "../hooks/useAuth";
 import { filtrarPorVer } from "../utils/accesos";
+import useTituloPagina from "../hooks/useTituloPagina";
 
 /**
  * Estructura del panel: menú lateral + barra superior + contenido.
@@ -17,7 +18,14 @@ export default function DashboardLayout() {
   // Cada rol ve solo sus módulos (utils/accesos.js)
   const menu = filtrarPorVer(user?.rol, MENU_ITEMS);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Nombre de la pestaña según el módulo abierto (el más específico que coincida)
+  const actual = [...MENU_ITEMS]
+    .sort((a, b) => b.to.length - a.to.length)
+    .find((i) => (i.end ? pathname === i.to : pathname.startsWith(i.to)));
+  useTituloPagina(actual?.label ?? "Panel");
 
   const handleLogout = async () => {
     await logout();
@@ -36,7 +44,7 @@ export default function DashboardLayout() {
             onMenuClick={() => setMenuOpen(true)}
             left={
               <>
-                <p className="truncate text-sm font-semibold text-luwi-profundo md:hidden">Panel de control</p>
+                <p className="truncate text-sm font-semibold text-luwi-profundo md:hidden">{actual?.label ?? "LUWI"}</p>
                 <div className="hidden w-full md:block">
                   <CommandSearch />
                 </div>

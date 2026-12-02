@@ -1,6 +1,17 @@
 import { getOpenAI } from "../config/openai.js";
 import { z } from "zod";
 
+// Gemini a veces envuelve el JSON en un bloque ```json ... ``` aunque se le pida que no.
+// Se quita ese envoltorio antes de leerlo, para no perder una respuesta válida.
+export function leerJSON(texto) {
+  const limpio = String(texto ?? "")
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  return JSON.parse(limpio);
+}
+
 const preguntaIASchema = z
   .object({
     enunciado: z.string().trim().min(3).max(1000),
@@ -91,7 +102,7 @@ export async function generarEvaluacionPrevia({
 
     let preguntas;
     try {
-      preguntas = JSON.parse(texto ?? "");
+      preguntas = leerJSON(texto);
     } catch {
       correccion =
         'La salida anterior no era JSON válido. Devuelve solo {"preguntas": [...]} sin Markdown. Cada elemento debe usar "enunciado" para el texto.';
@@ -222,7 +233,7 @@ export async function proponerCapacitacion({ puesto, brechas, cursos }) {
     throw new Error("Gemini no devolvió una propuesta completa.");
   }
 
-  const propuesta = cursosPropuestosIASchema.parse(JSON.parse(texto));
+  const propuesta = cursosPropuestosIASchema.parse(leerJSON(texto));
   const idsCatalogo = new Set(cursos.map(({ id }) => String(id)));
 
   return propuesta.filter(({ curso }) => idsCatalogo.has(curso));

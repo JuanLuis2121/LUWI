@@ -486,7 +486,6 @@ function CursoContenido() {
 
       {/* Encabezado del curso */}
       <header className="relative overflow-hidden rounded-[28px] bg-colonial-banner p-6 text-white shadow-[0_20px_50px_-25px_rgba(15,20,76,0.7)] sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full border-[30px] border-white/10" />
         <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-40 h-24 w-24 rounded-full bg-white/10 blur-xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div className="min-w-0 max-w-2xl">
@@ -525,10 +524,6 @@ function CursoContenido() {
         <div className="grid items-start gap-6 lg:grid-cols-[320px_1fr]">
           <div className="lg:sticky lg:top-24">
             <IndiceUnidades unidades={unidades} actualId={unidad?._id} onSelect={irAUnidad} />
-            <p className="mt-3 hidden px-2 text-[11px] text-luwi-texto/60 lg:block">
-              Atajos: <kbd className="font-sans font-semibold">← →</kbd> moverse · <kbd className="font-sans font-semibold">M</kbd> marcar ·{" "}
-              <kbd className="font-sans font-semibold">F</kbd> enfoque
-            </p>
           </div>
           {!enfoque && tarjetaUnidad}
         </div>

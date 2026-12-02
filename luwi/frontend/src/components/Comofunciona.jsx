@@ -13,23 +13,23 @@ import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "mot
 const steps = [
   {
     title: "Registra el puesto y sus competencias",
-    text: "La empresa crea el puesto y define las habilidades y conocimientos que necesita.",
+    text: "La empresa crea el puesto y elige las habilidades que necesita.",
   },
   {
-    title: "Vincula al candidato",
-    text: "Cada candidato se asocia al puesto para el que se va a preparar.",
+    title: "Inscribe al candidato",
+    text: "Recursos Humanos lo inscribe en el puesto y le llega una invitación para activar su cuenta.",
   },
   {
-    title: "Completa su perfil y evaluación inicial",
-    text: "El candidato llena su perfil y realiza una evaluación para conocer su nivel de partida.",
+    title: "Responde la evaluación previa",
+    text: "Un examen corto, armado con IA, mide qué tanto domina cada competencia del puesto.",
   },
   {
-    title: "Detecta brechas y recibe recomendaciones",
-    text: "El sistema compara sus competencias con las del puesto y, con apoyo de IA, recomienda una ruta de capacitación.",
+    title: "Recibe una capacitación a su medida",
+    text: "Según sus brechas se proponen cursos. Recursos Humanos los revisa y los aprueba.",
   },
   {
-    title: "Se forma y consulta resultados",
-    text: "El candidato completa su formación y la empresa revisa su progreso en el panel de seguimiento.",
+    title: "Se forma y la empresa sigue su avance",
+    text: "El candidato completa sus cursos y la empresa ve su progreso en todo momento.",
   },
 ];
 

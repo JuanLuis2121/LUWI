@@ -4,6 +4,7 @@ import Sidebar from "../components/dashboard/Sidebar";
 import Topbar from "../components/dashboard/Topbar";
 import { HomeIcon, BookIcon, UserIcon } from "../components/dashboard/icons";
 import useAuth from "../hooks/useAuth";
+import useTituloPagina from "../hooks/useTituloPagina";
 
 // "Cerrar sesión" ya lo agrega el Sidebar
 const MENU_POSTULANTE = [
@@ -31,6 +32,7 @@ export default function PostulanteLayout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  useTituloPagina(tituloDe(pathname));
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = async () => {

@@ -46,7 +46,7 @@ function Radar({ datos }) {
     <svg
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={`Radar de competencias: ${datos.map((d) => `${d.nombre} ${d.porcentaje ?? 0}%`).join(", ")}`}
+      aria-label={`Radar de competencias: ${datos.map((d) => `${d.nombre} ${Math.round(d.porcentaje ?? 0)}%`).join(", ")}`}
       className="mx-auto h-auto w-full max-w-[340px]"
     >
       {/* Rejilla */}
@@ -86,7 +86,7 @@ function Radar({ datos }) {
             <title>{d.nombre}</title>
             {corto(d.nombre)}
             <tspan x={x} dy="12" fontSize="10" fontWeight="700" fill={(NIVEL_META[d.nivel] ?? NIVEL_META.PARCIAL).color}>
-              {d.porcentaje ?? 0}%
+              {Math.round(d.porcentaje ?? 0)}%
             </tspan>
           </text>
         );
@@ -119,7 +119,7 @@ export default function BrechasCompetencias({ resultado }) {
                 {lista.map((d) => (
                   <div key={d.competencia}>
                     <p className="mb-1 flex justify-between text-xs font-semibold text-luwi-profundo">
-                      {d.nombre} <span>{d.porcentaje ?? 0}%</span>
+                      {d.nombre} <span>{Math.round(d.porcentaje ?? 0)}%</span>
                     </p>
                     <div className="relative h-2.5 rounded-full bg-luwi-antique">
                       <div className="h-full rounded-full bg-colonial-progress" style={{ width: `${d.porcentaje ?? 0}%` }} />
@@ -179,7 +179,7 @@ export default function BrechasCompetencias({ resultado }) {
                               }}
                             />
                           </div>
-                          <span className="text-xs font-bold">{r.porcentaje ?? 0}%</span>
+                          <span className="text-xs font-bold">{Math.round(r.porcentaje ?? 0)}%</span>
                         </div>
                       </td>
                       <td className="px-4 py-3">
@@ -196,10 +196,10 @@ export default function BrechasCompetencias({ resultado }) {
 
       {resultado?.resumen && (
         <div className="rounded-2xl border border-luwi-fawn/45 bg-luwi-antique/55 p-4 text-sm leading-relaxed text-luwi-profundo">
-          <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-luwi-fawn-deep">Resumen de la IA</p>
+          <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-luwi-fawn-deep">Resumen</p>
           <p className="whitespace-pre-line">{resultado.resumen}</p>
           <p className="mt-2 text-[11px] text-luwi-texto">
-            Es una recomendación generada por IA. La decisión de contratar es de la empresa.
+            Es una recomendación de apoyo. La decisión final es de la empresa.
           </p>
         </div>
       )}

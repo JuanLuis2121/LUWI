@@ -31,6 +31,8 @@ function PrintIcon({ className = "h-4 w-4" }) {
   );
 }
 
+const ESTADO_PROCESO = { ACTIVO: "Activo", SUSPENDIDO: "Suspendido", FINALIZADO: "Finalizado" };
+
 /**
  * Ficha integral del postulante para Recursos Humanos:
  * - FE-5: Copiar enlace de activación (reenviar invitación)
@@ -60,10 +62,12 @@ export default function FichaPostulantePage() {
 
   const postulante = proceso?.postulante;
   const procesoActivo = (proceso?.estado ?? "ACTIVO") === "ACTIVO";
+  // El enlace de activación solo tiene sentido mientras la cuenta no se ha activado
+  const cuentaPendiente = postulante?.estadoCuenta === "PENDIENTE" && !cuentaYaActiva;
 
   const subtitulo = proceso
     ? [postulante?.correo, proceso.puesto?.titulo, proceso.empresa?.nombre].filter(Boolean).join(" · ")
-    : "Gestiona la evaluación previa, la propuesta de capacitación, el avance y el reporte del postulante.";
+    : "";
 
   async function manejarCopiarEnlace() {
     if (!postulante?.id) return;
@@ -126,13 +130,12 @@ export default function FichaPostulantePage() {
 
         <PageHeader
           icon={UsersIcon}
-          seccion="Talento · Ficha del postulante"
           title={postulante?.nombre ?? "Ficha del postulante"}
           subtitle={subtitulo}
           stats={
             proceso
               ? [
-                  { label: "Estado del proceso", value: proceso.estado ?? "ACTIVO" },
+                  { label: "Proceso", value: ESTADO_PROCESO[proceso.estado] ?? "Activo" },
                   { label: "Puesto", value: proceso.puesto?.titulo ?? "—" },
                   { label: "Empresa", value: proceso.empresa?.nombre ?? "—" },
                 ]
@@ -140,7 +143,7 @@ export default function FichaPostulantePage() {
           }
           action={
             <div className="flex flex-wrap items-center gap-2">
-              {postulante?.id && !cuentaYaActiva && (
+              {postulante?.id && cuentaPendiente && (
                 <ActionButton variant="fawn" disabled={copiandoEnlace} onClick={manejarCopiarEnlace}>
                   <LinkIcon className="h-4 w-4" />
                   {copiandoEnlace ? "Generando enlace…" : "Copiar enlace de activación"}
@@ -155,9 +158,9 @@ export default function FichaPostulantePage() {
         />
 
         {/* Respaldo visual del enlace recién generado para copiarlo a mano si hace falta */}
-        {enlaceActivacion && (
+        {enlaceActivacion && cuentaPendiente && (
           <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-luwi-fawn/50 bg-luwi-antique/60 px-4 py-3 text-xs text-luwi-profundo">
-            <span className="font-bold">Enlace de activación vigente (expira en 48 h):</span>
+            <span className="font-bold">Enlace de activación (vence en 48 h):</span>
             <input
               type="text"
               readOnly
@@ -214,6 +217,7 @@ export default function FichaPostulantePage() {
         <FormacionAsignada
           procesoId={procesoId}
           refreshKey={refreshFormacion}
+          conEvaluacionPrevia={Boolean(evaluacionPrevia && evaluacionPrevia.estado !== "SIN_EVALUACION")}
           onProceso={setProceso}
           onDatos={({ asignacion, progreso }) => setAsignacionDatos({ asignacion, progreso })}
         />

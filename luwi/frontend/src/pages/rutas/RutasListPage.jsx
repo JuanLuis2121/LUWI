@@ -237,7 +237,7 @@ export default function RutasListPage() {
 
   const accionesFila = (r) => (
     <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-      <ActionButton size="sm" to={`/dashboard/rutas/${r.id}`} aria-label="Ver roadmap" title="Ver roadmap">
+      <ActionButton size="sm" to={`/dashboard/rutas/${r.id}`} aria-label="Ver ruta" title="Ver ruta">
         <Icon name="eye" className="h-4 w-4" />
       </ActionButton>
       <ActionButton size="sm" variant="edit" to={`/dashboard/rutas/${r.id}/editar`} aria-label="Editar" title="Editar">
@@ -344,9 +344,8 @@ export default function RutasListPage() {
     <div>
       <PageHeader
         icon={RouteIcon}
-        seccion="Formación"
         title="Rutas de aprendizaje"
-        subtitle="Administra las rutas de capacitación de cada puesto."
+        subtitle="Ordena los cursos que necesita cada puesto."
         stats={
           loading
             ? []
@@ -376,7 +375,7 @@ export default function RutasListPage() {
         <div className="space-y-3 border-b border-luwi-linea/70 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <div ref={buscarRef} className="min-w-0 flex-1 basis-56">
-              <SearchBox value={query} onChange={setQuery} placeholder="Buscar por nombre, puesto o empresa  ( / )" className="w-full" />
+              <SearchBox value={query} onChange={setQuery} placeholder="Buscar por nombre, puesto o empresa" className="w-full" />
             </div>
             <FilterMenu label="Empresa" options={opcionesEmpresa} value={empresas} onChange={setEmpresas} />
             <FilterMenu label="Contenido" options={opcionesCursos} value={estadoCursos} onChange={setEstadoCursos} />
@@ -410,12 +409,6 @@ export default function RutasListPage() {
           vistaTabla
         )}
 
-        {!loading && filtered.length > 0 && (
-          <p className="border-t border-luwi-linea/60 px-6 py-3 text-xs text-luwi-texto/60">
-            Haz clic en una ruta para verla al lado · <kbd className="font-sans font-semibold">/</kbd> buscar ·{" "}
-            <kbd className="font-sans font-semibold">N</kbd> nueva · <kbd className="font-sans font-semibold">Esc</kbd> quitar selección
-          </p>
-        )}
       </TableCard>
       </div>
 
@@ -444,7 +437,7 @@ export default function RutasListPage() {
               </ActionButton>
               <ActionButton to={`/dashboard/rutas/${abierta.id}`}>
                 <ExpandIcon className="h-4 w-4" />
-                Roadmap
+                Ver ruta
               </ActionButton>
               <ActionButton variant="primary" to={`/dashboard/rutas/${abierta.id}/editar`}>
                 <Icon name="pencil" className="h-4 w-4" />

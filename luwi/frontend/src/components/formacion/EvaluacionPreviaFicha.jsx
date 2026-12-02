@@ -66,7 +66,7 @@ function OrigenBadge({ origen }) {
       }`}
     >
       <SparkIcon className="h-3 w-3" />
-      {esIA ? "Generada con IA" : origen === "REGLAS" ? "Respaldo · Banco de preguntas" : "Manual"}
+      {esIA ? "Generada con IA" : origen === "REGLAS" ? "Banco de preguntas" : "Manual"}
     </span>
   );
 }
@@ -443,10 +443,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
             <SparkIcon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">
-              Diagnóstico inicial · IA + RR. HH.
-            </p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 id="evaluacion-previa-titulo" className="text-xl font-extrabold text-luwi-profundo">
                 Evaluación previa
               </h2>
@@ -459,7 +456,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
               {evaluacion?.origen && <OrigenBadge origen={evaluacion.origen} />}
             </div>
             <p className="mt-0.5 text-xs text-luwi-texto">
-              Mide el dominio inicial del postulante por competencia antes de proponer su capacitación personalizada.
+              Mide qué tanto domina el postulante cada competencia del puesto.
             </p>
           </div>
         </div>
@@ -492,10 +489,10 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
               <SparkIcon className="h-6 w-6" />
             </span>
             <p className="mt-3 text-sm font-extrabold text-luwi-profundo">
-              Generando evaluación previa con IA…
+              Generando la evaluación…
             </p>
             <p className="mt-1 max-w-md text-xs text-luwi-texto">
-              Estamos diseñando preguntas para cada competencia del puesto. Si la IA tarda más de lo esperado, el sistema aplicará automáticamente el respaldo del banco de preguntas.
+              Puede tardar unos segundos.
             </p>
           </div>
         ) : estado === "SIN_EVALUACION" || (estado === "CERRADA" && !resultado) ? (
@@ -509,7 +506,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
                     : "Este postulante todavía no tiene evaluación previa"}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-luwi-texto">
-                  Genera el examen a partir de las competencias del puesto. Quedará en <strong>borrador</strong> para que puedas revisar y editar cada pregunta antes de habilitarla al postulante.
+                  Se crea a partir de las competencias del puesto. Podrás revisar las preguntas antes de habilitarla.
                 </p>
                 {(datos?.competenciasDelPuesto ?? []).length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -530,7 +527,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
                         to={`/dashboard/puestos/${datos.puesto._id}/editar`}
                         className="font-bold text-luwi-medio underline hover:text-luwi-profundo"
                       >
-                        Agregar competencias al puesto →
+                        Agregar competencias al puesto
                       </Link>
                     </div>
                   )
@@ -543,7 +540,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
                 onClick={() => manejarGenerar(false)}
               >
                 <SparkIcon className="h-4 w-4" />
-                Generar evaluación con IA
+                Generar evaluación
               </ActionButton>
             </div>
           </div>
@@ -553,11 +550,11 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-luwi-fawn/45 bg-luwi-antique/45 px-4 py-3.5">
               <div className="text-xs text-luwi-profundo">
                 <p className="font-bold">
-                  Revisión pendiente · {preguntas.length} {preguntas.length === 1 ? "pregunta" : "preguntas"} en{" "}
+                  {preguntas.length} {preguntas.length === 1 ? "pregunta" : "preguntas"} en{" "}
                   {grupos.length} {grupos.length === 1 ? "competencia" : "competencias"}
                 </p>
                 <p className="mt-0.5 text-luwi-texto">
-                  Revisa o edita las preguntas antes de habilitarla. El postulante no la verá hasta que pulses “Habilitar al postulante”.
+                  El postulante no la verá hasta que la habilites.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -696,12 +693,12 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-extrabold text-luwi-profundo">
                   {intento?.estado === "EN_CURSO"
-                    ? "El postulante está respondiendo la evaluación en este momento"
-                    : "Evaluación habilitada · El postulante ya puede tomarla"}
+                    ? "El postulante está respondiendo la evaluación"
+                    : "El postulante ya puede responderla"}
                 </p>
                 <p className="mt-1 text-xs text-luwi-texto">
                   {preguntas.length} preguntas distribuidas en {grupos.length}{" "}
-                  {grupos.length === 1 ? "competencia" : "competencias"}. Cuando el postulante envíe sus respuestas, aquí aparecerán sus resultados por competencia y podrás generar la propuesta de capacitación.
+                  {grupos.length === 1 ? "competencia" : "competencias"}. Sus resultados aparecerán aquí cuando la envíe.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -739,11 +736,11 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-2xl border border-luwi-linea bg-luwi-panel p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-luwi-texto">Calificación global</p>
-                <p className="mt-1 text-2xl font-extrabold text-luwi-profundo">{resultado?.calificacion ?? 0}%</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-luwi-texto">Calificación</p>
+                <p className="mt-1 text-2xl font-extrabold text-luwi-profundo">{Math.round(resultado?.calificacion ?? 0)}%</p>
               </div>
               <div className="rounded-2xl border border-luwi-linea bg-luwi-panel p-4">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-luwi-texto">Competencias con brecha / parcial</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-luwi-texto">Competencias por reforzar</p>
                 <p className="mt-1 text-2xl font-extrabold text-luwi-medio">
                   {resultado?.brechas?.length ?? 0}
                   <span className="text-sm font-semibold text-luwi-texto">

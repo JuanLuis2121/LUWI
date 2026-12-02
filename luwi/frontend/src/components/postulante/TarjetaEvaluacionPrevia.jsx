@@ -4,8 +4,9 @@ import { ArrowRightIcon, CheckCircleIcon, ClockIcon } from "../dashboard/icons";
 import { getMiEvaluacionPrevia } from "../../services/miEvaluacionPreviaService";
 
 // Tarjeta destacada en el Inicio del postulante (FE-8).
-// Solo aparece si RR. HH. le habilitó la evaluación previa, o si ya la envió.
-export default function TarjetaEvaluacionPrevia() {
+// Solo aparece si RR. HH. le habilitó la evaluación previa, o si ya la envió
+// y todavía no tiene cursos asignados (cuando los tiene, el aviso ya no hace falta).
+export default function TarjetaEvaluacionPrevia({ conCursos = false }) {
   const [datos, setDatos] = useState(null);
 
   useEffect(() => {
@@ -23,14 +24,15 @@ export default function TarjetaEvaluacionPrevia() {
   const { estado, evaluacion, puesto, procesoSuspendido } = datos;
 
   if (estado === "COMPLETADA") {
+    if (conCursos) return null;
     return (
       <section className="flex flex-wrap items-center gap-4 rounded-[26px] border border-luwi-fawn/45 bg-luwi-antique/60 p-5 sm:p-6">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-colonial-fawn text-luwi-profundo">
           <CheckCircleIcon className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">Evaluación previa</p>
-          <p className="font-semibold text-luwi-profundo">Evaluación enviada. Recursos Humanos revisará tus resultados.</p>
+          <p className="font-semibold text-luwi-profundo">Enviaste tu evaluación previa</p>
+          <p className="text-sm text-luwi-texto">Recursos Humanos revisará tus resultados y te asignará tus cursos.</p>
         </div>
       </section>
     );
@@ -48,12 +50,11 @@ export default function TarjetaEvaluacionPrevia() {
       className="relative overflow-hidden rounded-[28px] bg-colonial-banner p-6 text-white shadow-[0_22px_50px_-24px_rgba(15,20,76,0.55)] sm:p-7"
     >
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-luwi-antique/25 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-luwi-tecno/30 blur-3xl" />
 
       <div className="relative flex flex-wrap items-center justify-between gap-5">
         <div className="min-w-0 max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full bg-luwi-fawn/25 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-antique">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-luwi-fawn" />
+            <span className="h-1.5 w-1.5 rounded-full bg-luwi-fawn" />
             {enCurso ? "Evaluación en curso" : "Pendiente"}
           </span>
           <h2 id="titulo-tarjeta-previa" className="mt-3 text-2xl font-extrabold leading-tight tracking-[-0.02em]">
@@ -61,7 +62,7 @@ export default function TarjetaEvaluacionPrevia() {
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-luwi-antique/85">
             {puesto?.titulo ? `Para el puesto de ${puesto.titulo}. ` : ""}
-            Con tus respuestas, Recursos Humanos preparará una capacitación a tu medida.
+            Con tus respuestas, Recursos Humanos preparará tu capacitación.
           </p>
           {total > 0 && (
             <p className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-luwi-antique">

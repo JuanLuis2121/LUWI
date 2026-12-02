@@ -89,11 +89,12 @@ export default function Hero() {
           que necesitas
         </h1>
 
+        {/* No hay registro público: las cuentas las crea Recursos Humanos */}
         <a
-          href="/solicitar"
+          href="/login"
           className="mt-10 inline-block rounded-full bg-azul px-10 py-4 text-lg font-bold text-white shadow-lg shadow-azul/30 transition-colors hover:bg-azul-oscuro"
         >
-          Inicia hoy
+          Iniciar sesión
         </a>
       </div>
 

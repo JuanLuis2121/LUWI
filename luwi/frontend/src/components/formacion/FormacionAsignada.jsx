@@ -214,7 +214,7 @@ function AsignarRuta({ proceso, rutaActualId, onAsignada, onCancelar }) {
  *   procesoId  id del ProcesoFormacion del postulante.
  *   onProceso  opcional; recibe los datos del proceso cuando se cargan.
  */
-export default function FormacionAsignada({ procesoId, onProceso, onDatos, refreshKey = 0 }) {
+export default function FormacionAsignada({ procesoId, onProceso, onDatos, refreshKey = 0, conEvaluacionPrevia = false }) {
   // Proceso y avance (progreso de Marlon)
   const [progreso, setProgreso] = useState(null);
   // Ruta asignada (Naomi): de aquí salen los cursos, el orden y el acceso
@@ -393,10 +393,15 @@ export default function FormacionAsignada({ procesoId, onProceso, onDatos, refre
 
       {cargado && !asignacion && !asignando && (
         <div className="mt-4 flex flex-col items-start gap-3 rounded-2xl border-2 border-dashed border-admin-line px-5 py-6">
-          <p className="text-sm text-admin-ink">Este postulante todavía no tiene una ruta asignada.</p>
-          <ActionButton variant="primary" disabled={!activo} onClick={() => setAsignando(true)}>
+          {/* Si ya está en el flujo de evaluación previa, los cursos llegan al aprobar la propuesta */}
+          <p className="text-sm text-admin-ink">
+            {conEvaluacionPrevia
+              ? "Los cursos se asignan cuando apruebes la propuesta de capacitación."
+              : "Este postulante todavía no tiene cursos asignados."}
+          </p>
+          <ActionButton variant={conEvaluacionPrevia ? undefined : "primary"} size={conEvaluacionPrevia ? "sm" : undefined} disabled={!activo} onClick={() => setAsignando(true)}>
             <Icon name="plus" className="h-4 w-4" />
-            Asignar ruta
+            {conEvaluacionPrevia ? "Asignar una ruta ya armada" : "Asignar ruta"}
           </ActionButton>
         </div>
       )}

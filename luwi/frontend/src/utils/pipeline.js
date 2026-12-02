@@ -1,4 +1,4 @@
-// Reglas y textos del pipeline de postulantes.
+// Reglas y textos del tablero de postulantes.
 
 export const ETAPAS = [
   {
@@ -11,8 +11,8 @@ export const ETAPAS = [
   },
   {
     key: "POR_ASIGNAR",
-    titulo: "Por asignar ruta",
-    ayuda: "Proceso iniciado",
+    titulo: "Por asignar cursos",
+    ayuda: "Evaluación previa y propuesta",
     punto: "bg-amber-400",
     barra: "from-amber-300 to-amber-500",
     vacio: "Arrastra un postulante para iniciar su proceso",
@@ -20,7 +20,7 @@ export const ETAPAS = [
   {
     key: "EN_FORMACION",
     titulo: "En formación",
-    ayuda: "Ruta asignada",
+    ayuda: "Cursos asignados",
     punto: "bg-luwi-tecno",
     barra: "from-luwi-medio to-luwi-tecno",
     vacio: "Arrastra aquí para asignar una ruta",
@@ -28,7 +28,7 @@ export const ETAPAS = [
   {
     key: "LISTO",
     titulo: "Listos",
-    ayuda: "Ruta completada",
+    ayuda: "Formación completada",
     punto: "bg-luwi-fawn-deep",
     barra: "from-[#d1b17c] to-[#8c6a34]",
     vacio: "Arrastra aquí para finalizar el proceso",

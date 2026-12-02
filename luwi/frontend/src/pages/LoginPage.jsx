@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../layouts/AuthLayout";
+import useTituloPagina from "../hooks/useTituloPagina";
 import Input from "../components/Input";
 import Button from "../components/Button";
 import FormMessage from "../components/FormMessage";
@@ -9,6 +10,7 @@ import useAuth from "../hooks/useAuth";
 import { inicioSegunRol } from "../utils/roles";
 
 export default function LoginPage() {
+  useTituloPagina("Iniciar sesión");
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -88,7 +90,7 @@ export default function LoginPage() {
       subtitle="Inicia sesión para continuar tu ruta en LUWI."
       footer={
         <>
-          ¿Primera vez en LUWI? Activa tu cuenta con el enlace que te llegó por correo.
+          ¿Primera vez en LUWI? Activa tu cuenta con el enlace que te llegó por correo. Si no lo tienes, pídelo a Recursos Humanos.
         </>
       }
     >
@@ -125,10 +127,6 @@ export default function LoginPage() {
         </div>
       </form>
 
-      {/* Sin registro público ni recuperación por correo: las cuentas las crea Recursos Humanos. */}
-      <p className="mt-6 text-center text-[13px] leading-relaxed text-luwi-texto/80">
-        ¿Problemas para entrar? Pide a Recursos Humanos que te reenvíe la invitación.
-      </p>
     </AuthLayout>
   );
 }

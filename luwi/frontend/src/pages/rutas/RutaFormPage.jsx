@@ -274,20 +274,13 @@ export default function RutaFormPage({ mode }) {
 
       {/* Encabezado */}
       <header className="relative mb-6 overflow-hidden rounded-[28px] border border-luwi-linea bg-[radial-gradient(ellipse_at_100%_0%,#F8E6D2_0%,#FBF2E6_40%,#FFFFFF_75%)] p-6 shadow-[0_14px_40px_-28px_rgba(17,22,82,0.4)] sm:p-7">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border-28 border-white/60"
-        />
         <div className="relative flex flex-wrap items-start justify-between gap-5">
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-colonial-btn text-white shadow-[0_12px_24px_-10px_rgba(34,43,184,0.6)]">
               <RouteIcon className="h-6 w-6" />
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-luwi-tecno">
-                Rutas de aprendizaje
-              </p>
-              <h1 className="mt-0.5 wrap-break-word text-[28px] font-bold leading-tight tracking-[-0.02em] text-luwi-profundo">
+              <h1 className="wrap-break-word text-[28px] font-bold leading-tight tracking-[-0.02em] text-luwi-profundo">
                 {readOnly && nombre ? nombre : TITULOS[mode]}
               </h1>
               <p className="mt-1 max-w-xl text-sm text-luwi-texto">
@@ -387,7 +380,7 @@ export default function RutaFormPage({ mode }) {
           {!readOnly && (
             <Panel
               title="Datos de la ruta"
-              subtitle="Nombre, puesto y objetivo"
+              subtitle={undefined}
               icon={RouteIcon}
             >
               <div className="grid gap-5 md:grid-cols-2">
@@ -466,7 +459,7 @@ export default function RutaFormPage({ mode }) {
               )}
               <Panel
                 title="Cobertura de competencias"
-                subtitle="Lo que pide el puesto vs. lo que enseña la ruta"
+                subtitle="Lo que pide el puesto y lo que enseña la ruta"
                 icon={TrendUpIcon}
               >
                 <CoberturaCompetencias
@@ -478,7 +471,7 @@ export default function RutaFormPage({ mode }) {
 
             {/* Roadmap */}
             <Panel
-              title="Roadmap de la ruta"
+              title="Orden de los cursos"
               subtitle={
                 readOnly
                   ? "Orden en que el candidato tomará los cursos"

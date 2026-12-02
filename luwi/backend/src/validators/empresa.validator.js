@@ -20,8 +20,10 @@ export const empresaSchema = z.object({
     .email("Debes proporcionar un correo electrónico válido.")
     .transform((correo) => correo.toLowerCase()),
 
+  // Ya no se pide: la empresa no inicia sesión (entran sus usuarios de RR. HH.)
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres.")
-    .max(128, "La contraseña no puede superar los 128 caracteres."),
+    .max(128, "La contraseña no puede superar los 128 caracteres.")
+    .optional(),
 });

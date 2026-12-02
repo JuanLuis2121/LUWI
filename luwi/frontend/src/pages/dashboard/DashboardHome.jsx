@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import MarcaLuwi from "../../components/MarcaLuwi";
 import { Link } from "react-router-dom";
 import StatCard from "../../components/dashboard/StatCard";
 import Panel from "../../components/dashboard/Panel";
@@ -6,7 +7,7 @@ import DonutChart from "../../components/dashboard/DonutChart";
 import RadialGauge from "../../components/dashboard/RadialGauge";
 import {
   BuildingIcon, BriefcaseIcon, BookIcon, RouteIcon, AlertIcon, CheckCircleIcon,
-  ChevronRightIcon, ClockIcon, TrendUpIcon, PlusIcon,
+  ChevronRightIcon, ClockIcon, TrendUpIcon,
 } from "../../components/dashboard/icons";
 import useAuth from "../../hooks/useAuth";
 import useDashboardAdmin from "../../hooks/useDashboardAdmin";
@@ -79,35 +80,22 @@ function Esqueleto({ filas = 3, alto = "h-14" }) {
 function Bienvenida({ nombre, datos, cargando }) {
   const pendientes = datos?.totalPendientes ?? 0;
 
-  const chips = datos
-    ? [
-        { label: plural(pendientes, "pendiente", "pendientes"), alerta: pendientes > 0 },
-        { label: `${porcentaje(datos.puestosCubiertos, datos.totalPuestos)}% puestos cubiertos` },
-        { label: `${datos.porcentajePublicado}% cursos publicados` },
-      ]
-    : [];
-
   return (
-    <section className="relative flex flex-col justify-center overflow-hidden rounded-[28px] border border-luwi-linea bg-[radial-gradient(ellipse_at_85%_80%,#F8E6D2_0%,#FBF2E6_32%,#FDF8F2_68%,#FFFFFF_100%)] p-6 shadow-[0_20px_50px_-30px_rgba(17,22,82,0.3)] sm:p-8">
-      {/* Decoración */}
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 right-[18%] h-80 w-80 rounded-full border-[40px] border-white/30" />
-
+    <section className="relative flex flex-col justify-between overflow-hidden rounded-[28px] border border-luwi-linea bg-[radial-gradient(ellipse_at_85%_80%,#F8E6D2_0%,#FBF2E6_32%,#FDF8F2_68%,#FFFFFF_100%)] p-6 shadow-[0_20px_50px_-30px_rgba(17,22,82,0.3)] sm:p-8">
+      <MarcaLuwi />
       <div className="relative max-w-[600px]">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white bg-white/70 px-3 py-1 text-[11.5px] font-medium text-luwi-texto backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-luwi-tecno shadow-[0_0_6px_2px_rgba(59,69,201,0.5)]" />
-          {fechaHoy()}
-        </span>
+        <p className="text-sm text-luwi-texto/80">{fechaHoy()}</p>
 
-        <h1 className="mt-4 text-[28px] font-bold leading-tight tracking-[-0.02em] text-luwi-profundo sm:text-[34px]">
-          Hola, <span className="bg-gradient-to-r from-luwi-medio to-luwi-tecno bg-clip-text text-transparent">{nombre}</span>
+        <h1 className="mt-1 text-[28px] font-bold leading-tight tracking-[-0.02em] text-luwi-profundo sm:text-[34px]">
+          Hola, <span className="text-luwi-medio">{nombre}</span>
         </h1>
 
         <p className="mt-2 text-[15px] leading-relaxed text-luwi-texto">
           {cargando
-            ? "Preparando el resumen de tu plataforma…"
+            ? "Cargando el resumen…"
             : pendientes > 0
-            ? "Así va la preparación de tus candidatos. Resuelve los pendientes para que cada puesto tenga su ruta lista."
-            : "Todo está al día: tus puestos, cursos y rutas están listos para formar candidatos."}
+            ? `Tienes ${pendientes} ${pendientes === 1 ? "pendiente" : "pendientes"} por revisar.`
+            : "Todo está al día."}
         </p>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -121,29 +109,31 @@ function Bienvenida({ nombre, datos, cargando }) {
             </a>
           )}
           <Link
-            to="/dashboard/rutas/nuevo"
+            to="/dashboard/postulantes"
             className="inline-flex items-center gap-2 rounded-xl border border-white bg-white/80 px-5 py-2.5 text-sm font-semibold text-luwi-profundo shadow-sm backdrop-blur transition hover:-translate-y-0.5 hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-luwi-tecno/30"
           >
-            <PlusIcon className="h-4 w-4" />
-            Nueva ruta
+            Ver postulantes
+            <ChevronRightIcon className="h-4 w-4" />
           </Link>
         </div>
-
-        {chips.length > 0 && (
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {chips.map((c) => (
-              <li
-                key={c.label}
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  c.alerta ? "bg-amber-100 text-amber-700" : "bg-white/70 text-luwi-profundo"
-                }`}
-              >
-                {c.label}
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
+
+      {/* Cifras rápidas de sus postulantes: llenan la tarjeta con algo útil */}
+      <dl className="relative mt-7 grid grid-cols-3 gap-3">
+        {[
+          { label: "Postulantes", valor: datos?.formacion?.postulantes ?? 0 },
+          { label: "En proceso", valor: datos?.formacion?.procesos?.activos ?? 0 },
+          { label: "Avance promedio", valor: `${Math.round(datos?.formacion?.progreso?.promedio ?? 0)}%` },
+        ].map((c) => (
+          <div
+            key={c.label}
+            className="rounded-2xl bg-white/80 px-4 py-3 shadow-[0_10px_30px_-22px_rgba(17,22,82,0.4)] ring-1 ring-inset ring-luwi-linea/70 backdrop-blur"
+          >
+            <dt className="text-xs font-medium text-luwi-texto/80">{c.label}</dt>
+            <dd className="mt-0.5 text-2xl font-bold tracking-tight text-luwi-profundo">{cargando ? "—" : c.valor}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
@@ -157,8 +147,8 @@ function Preparacion({ datos, cargando }) {
 
       <div className="relative flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-[15px] font-semibold">Índice de preparación</h2>
-          <p className="mt-0.5 text-xs text-white/60">Qué tan lista está la plataforma para formar</p>
+          <h2 className="text-[15px] font-semibold">Preparación</h2>
+          <p className="mt-0.5 text-xs text-white/60">Puestos, rutas y cursos listos para formar</p>
         </div>
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-[#F0D4A4]">
           <TrendUpIcon className="h-[18px] w-[18px]" />
@@ -506,7 +496,7 @@ export default function DashboardHome() {
       label: "Puestos",
       icon: BriefcaseIcon,
       to: "/dashboard/puestos",
-      detalle: listo ? `${datos.puestosCubiertos} con ruta asignada` : null,
+      detalle: listo ? `${datos.puestosCubiertos} con competencias` : null,
       progreso: listo ? porcentaje(datos.puestosCubiertos, datos.totalPuestos) : undefined,
     },
     {
@@ -556,10 +546,7 @@ export default function DashboardHome() {
       <section aria-labelledby="flujo-titulo">
         <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 id="flujo-titulo" className="text-[15px] font-semibold text-luwi-profundo">Flujo de preparación</h2>
-            <p className="text-xs text-luwi-texto/75">
-              {esAdmin ? "De la empresa al curso" : "Del puesto al curso"}: cada paso habilita el siguiente
-            </p>
+            <h2 id="flujo-titulo" className="text-[15px] font-semibold text-luwi-profundo">Resumen</h2>
           </div>
           <PeriodSelector value={periodo} onChange={setPeriodo} />
         </div>
@@ -581,12 +568,11 @@ export default function DashboardHome() {
       <section aria-labelledby="seguimiento-formacion-titulo" className="rounded-[26px] border border-luwi-linea bg-white p-5 shadow-[0_14px_38px_-22px_rgba(17,22,82,0.14)] sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">Seguimiento en vivo</p>
-            <h2 id="seguimiento-formacion-titulo" className="mt-0.5 text-lg font-extrabold text-luwi-profundo">
-              Formación, procesos y evaluaciones
+            <h2 id="seguimiento-formacion-titulo" className="text-lg font-extrabold text-luwi-profundo">
+              Formación de postulantes
             </h2>
             <p className="text-xs text-luwi-texto">
-              Cifras calculadas en tiempo real desde la base de datos. Filtra por {esAdmin ? "empresa, puesto" : "puesto"} o estado del proceso.
+              Avance y evaluaciones de los postulantes{esAdmin ? " de todas las empresas" : ""}.
             </p>
           </div>
 
@@ -735,7 +721,7 @@ export default function DashboardHome() {
       </section>
 
       {/* Actividad del periodo */}
-      <Panel title="Actividad del periodo" subtitle="Registros creados en la plataforma por intervalo" icon={TrendUpIcon}>
+      <Panel title="Actividad del periodo" subtitle="Registros creados en el periodo" icon={TrendUpIcon}>
         {cargando || !porPeriodo ? (
           <div className="h-52 animate-pulse rounded-2xl bg-luwi-cristal-fondo" />
         ) : (
@@ -748,7 +734,7 @@ export default function DashboardHome() {
         <div id="pendientes" className="scroll-mt-24 lg:col-span-2">
           <Panel
             title="Requiere tu atención"
-            subtitle="Resuélvelos para que cada puesto tenga una ruta de formación lista"
+            subtitle={undefined}
             icon={AlertIcon}
             className="h-full"
           >
@@ -756,7 +742,7 @@ export default function DashboardHome() {
           </Panel>
         </div>
 
-        <Panel title="Estado de los cursos" subtitle="Catálogo de formación" icon={BookIcon} action={{ label: "Ver", to: "/dashboard/cursos" }}>
+        <Panel title="Estado de los cursos" subtitle={undefined} icon={BookIcon} action={{ label: "Ver", to: "/dashboard/cursos" }}>
           <EstadoCursos datos={datos} cargando={cargando} />
         </Panel>
       </div>

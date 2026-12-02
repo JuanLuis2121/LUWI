@@ -54,15 +54,16 @@ export default function useDashboardAdmin(filtros = {}) {
     }));
 
     // ----- Pendientes -----
-    const puestosConRuta = new Set(listaRutas.map((r) => idDe(r.puesto)));
-    const puestosSinRuta = listaPuestos.filter((p) => !puestosConRuta.has(idDe(p)));
+    // Lo que necesita un puesto son sus competencias: con ellas se arma la evaluación previa
+    // y la propuesta de cursos. Las rutas armadas a mano son opcionales.
+    const puestosSinCompetencias = listaPuestos.filter((p) => !(p.competencias ?? []).length);
     const rutasSinCursos = listaRutas.filter((r) => !(r.cursos ?? []).length);
 
     const pendientes = [
       {
         id: "borradores",
         titulo: "Cursos en borrador",
-        detalle: "Publícalos para poder incluirlos en una ruta.",
+        detalle: "Publícalos para poder asignarlos a los postulantes.",
         total: borradores.length,
         items: borradores.map((c) => ({
           id: idDe(c),
@@ -73,17 +74,17 @@ export default function useDashboardAdmin(filtros = {}) {
         accion: { label: "Ver cursos", to: "/dashboard/cursos" },
       },
       {
-        id: "puestos-sin-ruta",
-        titulo: "Puestos sin ruta de aprendizaje",
-        detalle: "Sus candidatos aún no tienen formación asignada.",
-        total: puestosSinRuta.length,
-        items: puestosSinRuta.map((p) => ({
+        id: "puestos-sin-competencias",
+        titulo: "Puestos sin competencias",
+        detalle: "Sin competencias no se puede generar la evaluación previa.",
+        total: puestosSinCompetencias.length,
+        items: puestosSinCompetencias.map((p) => ({
           id: idDe(p),
           nombre: p.titulo ?? p.nombre,
-          nota: "Crear ruta",
-          to: "/dashboard/rutas/nuevo",
+          nota: "Agregar competencias",
+          to: `/dashboard/puestos/${idDe(p)}/editar`,
         })),
-        accion: { label: "Crear ruta", to: "/dashboard/rutas/nuevo" },
+        accion: { label: "Ver puestos", to: "/dashboard/puestos" },
       },
       {
         id: "rutas-sin-cursos",
@@ -130,10 +131,10 @@ export default function useDashboardAdmin(filtros = {}) {
     const rutasConCursos = listaRutas.length - rutasSinCursos.length;
 
     // ----- Índice de preparación (0-100) -----
-    // Promedio de tres coberturas: puestos con ruta, rutas con cursos y cursos publicados.
+    // Promedio de tres coberturas: puestos con competencias, rutas con cursos y cursos publicados.
     const ratio = (a, b) => (b ? a / b : 0);
     const indicadores = [
-      { label: "Puestos con ruta", valor: listaPuestos.length - puestosSinRuta.length, total: listaPuestos.length },
+      { label: "Puestos con competencias", valor: listaPuestos.length - puestosSinCompetencias.length, total: listaPuestos.length },
       { label: "Rutas con cursos", valor: rutasConCursos, total: listaRutas.length },
       { label: "Cursos publicados", valor: publicados.length, total: totalCursos },
     ];
@@ -167,7 +168,7 @@ export default function useDashboardAdmin(filtros = {}) {
       niveles,
       pendientes,
       totalPendientes: pendientes.reduce((a, p) => a + p.total, 0),
-      puestosCubiertos: listaPuestos.length - puestosSinRuta.length,
+      puestosCubiertos: listaPuestos.length - puestosSinCompetencias.length,
       totalPuestos: listaPuestos.length,
       promedioCursosPorRuta: listaRutas.length
         ? Math.round((listaRutas.reduce((a, r) => a + (r.cursos ?? []).length, 0) / listaRutas.length) * 10) / 10

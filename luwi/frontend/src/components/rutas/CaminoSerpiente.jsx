@@ -211,8 +211,8 @@ export default function CaminoSerpiente({
             transition={{ delay: 0.25 + i * 0.08, type: "spring", stiffness: 380, damping: 18 }}
           >
             {/* Halo del curso actual */}
-            {estado === "actual" && !reducido && (
-              <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-luwi-tecno/35 [animation-duration:2s]" />
+            {estado === "actual" && (
+              <span aria-hidden="true" className="absolute -inset-1.5 rounded-full bg-luwi-tecno/15" />
             )}
 
             <span
@@ -235,8 +235,9 @@ export default function CaminoSerpiente({
               <motion.span
                 aria-hidden="true"
                 className={`absolute left-1/2 z-10 -translate-x-1/2 ${arriba ? "top-full mt-2" : "bottom-full mb-2"}`}
-                animate={reducido ? undefined : { y: arriba ? [0, 4, 0] : [0, -4, 0] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+                initial={reducido ? false : { opacity: 0, y: arriba ? -4 : 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.3 }}
               >
                 <span className="relative flex items-center rounded-full bg-luwi-profundo px-2.5 py-1 text-[11px] font-bold text-white shadow-[0_8px_18px_-6px_rgba(17,22,82,0.8)]">
                   Tú

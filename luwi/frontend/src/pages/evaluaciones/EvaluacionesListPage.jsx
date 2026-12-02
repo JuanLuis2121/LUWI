@@ -130,8 +130,7 @@ function FormularioEvaluacionModal({ open, inicial, cursos, onClose, onGuardada 
         onClick={(e) => e.stopPropagation()}
       >
         <div className="bg-colonial-banner px-6 py-5 text-white">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-luwi-fawn">Formación · Evaluaciones</p>
-          <h2 id="modal-eval-titulo" className="mt-0.5 text-xl font-extrabold">
+          <h2 id="modal-eval-titulo" className="text-xl font-extrabold">
             {esEdicion ? "Editar evaluación" : "Nueva evaluación"}
           </h2>
           <p className="mt-1 text-xs text-luwi-antique/85">
@@ -364,9 +363,8 @@ export default function EvaluacionesListPage({ abrirNuevo = false }) {
     <div>
       <PageHeader
         icon={CheckCircleIcon}
-        seccion="Formación"
         title="Evaluaciones"
-        subtitle="Crea evaluaciones por curso, administra sus preguntas y publícalas para medir el avance de los postulantes."
+        subtitle="Crea las evaluaciones de cada curso y sus preguntas."
         stats={
           loading
             ? []
