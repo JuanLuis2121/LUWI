@@ -48,11 +48,21 @@ async function funcionIA(nombre) {
 // Ejecuta la IA con tiempo límite. Devuelve el resultado o null si falló o tardó.
 export async function conTiempoLimite(promesa, ms = TIEMPO_MAXIMO_IA_MS) {
   let reloj;
+
   const limite = new Promise((resolver) => {
-    reloj = setTimeout(() => resolver(null), ms);
+    reloj = setTimeout(() => {
+      console.warn(`[Gemini] Se alcanzó el límite de ${ms} ms.`);
+      resolver(null);
+    }, ms);
   });
+
+  const respuestaIA = promesa.catch((error) => {
+    console.error("[Gemini] Error:", error.status ?? error.name, error.message);
+    return null;
+  });
+
   try {
-    return await Promise.race([promesa.catch(() => null), limite]);
+    return await Promise.race([respuestaIA, limite]);
   } finally {
     clearTimeout(reloj);
   }
@@ -78,7 +88,9 @@ export function validarPreguntasIA(crudas, competencias) {
       : [];
     const correcta = String(p?.respuestaCorrecta ?? "").trim();
     const comp = competencias.find(
-      (c) => mismo(c._id, p?.competencia) || normalizar(c.nombre) === normalizar(p?.competencia),
+      (c) =>
+        mismo(c._id, p?.competencia) ||
+        normalizar(c.nombre) === normalizar(p?.competencia),
     );
 
     const valida =
@@ -179,7 +191,10 @@ export async function generarPreguntasPrevia({ puesto, competencias }) {
     ? await examenDesdeBanco(faltantes)
     : { preguntas: [], sinPreguntas: [] };
 
-  const preguntas = [...deIA, ...banco.preguntas].map((p, i) => ({ ...p, orden: i + 1 }));
+  const preguntas = [...deIA, ...banco.preguntas].map((p, i) => ({
+    ...p,
+    orden: i + 1,
+  }));
 
   return {
     preguntas,
@@ -192,7 +207,12 @@ export async function generarPreguntasPrevia({ puesto, competencias }) {
  * Cursos de la propuesta de capacitación.
  * Devuelve { cursos, origen: "IA" | "REGLAS", sinCurso: [nombres de brechas sin curso] }.
  */
-export async function generarCursosPropuesta({ puesto, brechas, cursos, nombresCompetencias }) {
+export async function generarCursosPropuesta({
+  puesto,
+  brechas,
+  cursos,
+  nombresCompetencias,
+}) {
   const proponer = await funcionIA("proponerCapacitacion");
 
   if (proponer) {
@@ -222,11 +242,15 @@ export async function generarCursosPropuesta({ puesto, brechas, cursos, nombresC
     );
     const deIA = validarPropuestaIA(cruda, cursos, brechas);
     if (deIA.length > 0) {
-      const cubiertas = new Set(deIA.flatMap((c) => c.competencias.map(String)));
+      const cubiertas = new Set(
+        deIA.flatMap((c) => c.competencias.map(String)),
+      );
       return {
         cursos: deIA,
         origen: "IA",
-        sinCurso: brechas.filter((b) => !cubiertas.has(String(b.competencia))).map((b) => b.nombre),
+        sinCurso: brechas
+          .filter((b) => !cubiertas.has(String(b.competencia)))
+          .map((b) => b.nombre),
       };
     }
   }
@@ -235,4 +259,5 @@ export async function generarCursosPropuesta({ puesto, brechas, cursos, nombresC
   return { ...reglas, origen: "REGLAS" };
 }
 
-export const esObjectId = (v) => typeof v === "string" && mongoose.isObjectIdOrHexString(v);
+export const esObjectId = (v) =>
+  typeof v === "string" && mongoose.isObjectIdOrHexString(v);

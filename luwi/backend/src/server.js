@@ -14,7 +14,6 @@ import authRoutes from "./routes/auth.routes.js";
 import rutasAprendizajeRoutes from "./routes/rutasAprendizaje.routes.js";
 import empresaRoutes from "./routes/empresas.routes.js";
 import puestoRoutes from "./routes/puesto.routes.js";
-import iaRoutes from "./routes/ia.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import competenciasRoutes from "./routes/competencias.routes.js";
 import miFormacionRoutes from "./routes/miFormacion.routes.js";
@@ -69,7 +68,6 @@ app.get("/", (req, res) => {
 app.use("/api/auth", authRoutes);
 
 // Rutas de los módulos
-app.use("/api/ia", iaRoutes);
 app.use("/api/empresas", empresaRoutes);
 app.use("/api/candidatos", candidatosRoutes);
 app.use("/api/cursos", cursosRoutes);
