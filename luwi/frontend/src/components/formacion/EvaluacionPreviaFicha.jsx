@@ -5,6 +5,7 @@ import ConfirmModal from "../ConfirmModal";
 import { ActionButton } from "../AdminUI";
 import { ErrorBanner } from "../FormControls";
 import { useToast } from "../ui/toast";
+import BrechasCompetencias from "./BrechasCompetencias";
 import {
   agregarPreguntaPrevia,
   cerrarEvaluacionPrevia,
@@ -44,12 +45,6 @@ const ESTADO_META = {
     cls: "bg-luwi-antique text-luwi-profundo ring-luwi-fawn/55",
     dot: "bg-luwi-profundo",
   },
-};
-
-const NIVEL_META = {
-  DOMINA: { label: "Domina", cls: "bg-luwi-cristal text-luwi-medio ring-luwi-medio/25" },
-  PARCIAL: { label: "Parcial", cls: "bg-luwi-antique text-luwi-fawn-deep ring-luwi-fawn/45" },
-  BRECHA: { label: "Brecha", cls: "bg-red-50 text-red-700 ring-red-200" },
 };
 
 function formatoFecha(iso) {
@@ -763,60 +758,8 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
               </div>
             </div>
 
-            {resultado?.resumen && (
-              <div className="rounded-2xl border border-luwi-fawn/45 bg-luwi-antique/55 p-4 text-xs leading-relaxed text-luwi-profundo">
-                <p className="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-luwi-fawn-deep">
-                  Diagnóstico y resumen
-                </p>
-                <p>{resultado.resumen}</p>
-              </div>
-            )}
-
-            {(resultado?.resultadoPorCompetencia ?? []).length > 0 && (
-              <div className="overflow-x-auto rounded-2xl border border-luwi-linea">
-                <table className="w-full text-left text-sm text-luwi-profundo">
-                  <thead className="border-b border-luwi-linea bg-luwi-panel text-[11px] uppercase tracking-[0.1em] text-luwi-texto/75">
-                    <tr>
-                      <th className="px-4 py-2.5 font-bold">Competencia</th>
-                      <th className="px-4 py-2.5 font-bold">Aciertos</th>
-                      <th className="px-4 py-2.5 font-bold">Dominio</th>
-                      <th className="px-4 py-2.5 font-bold">Nivel</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-luwi-linea/70">
-                    {resultado.resultadoPorCompetencia.map((r) => {
-                      const nv = NIVEL_META[r.nivel] ?? NIVEL_META.PARCIAL;
-                      return (
-                        <tr key={r.competencia}>
-                          <td className="px-4 py-3 font-semibold">{r.nombre}</td>
-                          <td className="px-4 py-3 text-xs text-luwi-texto">
-                            {r.correctas}/{r.total}
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex items-center gap-2">
-                              <div className="h-2 w-24 overflow-hidden rounded-full bg-luwi-antique">
-                                <div
-                                  className="h-full rounded-full bg-colonial-progress"
-                                  style={{ width: `${Math.min(100, Math.max(0, r.porcentaje ?? 0))}%` }}
-                                />
-                              </div>
-                              <span className="text-xs font-bold">{r.porcentaje ?? 0}%</span>
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span
-                              className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ring-inset ${nv.cls}`}
-                            >
-                              {nv.label}
-                            </span>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+            {/* FE-9: radar, tabla por nivel y resumen de la IA */}
+            <BrechasCompetencias resultado={resultado} />
           </div>
         )}
       </div>

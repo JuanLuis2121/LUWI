@@ -108,6 +108,14 @@ function CursoItem({ curso, situacion, asignacionId, suspendido, ultimo, indice 
           </span>
         </div>
 
+        {/* Por qué se le asignó este curso (FE-12). Solo llega en planes personalizados. */}
+        {curso.motivo && (
+          <p className="relative mt-3 rounded-xl border border-luwi-fawn/40 bg-luwi-antique/50 px-3.5 py-2.5 text-[13px] leading-relaxed text-luwi-profundo">
+            <span className="mr-1 font-semibold text-luwi-fawn-deep">Por qué este curso:</span>
+            {curso.motivo}
+          </p>
+        )}
+
         <ul className="relative mt-3 flex flex-wrap gap-2 text-xs text-luwi-texto">
           <li className="inline-flex items-center gap-1.5 rounded-lg bg-luwi-panel px-2.5 py-1">
             <ClockIcon className="h-3.5 w-3.5" />
@@ -180,7 +188,13 @@ export default function MiFormacion() {
         icon={BookIcon}
         seccion="Tu ruta"
         title="Mi formación"
-        subtitle={asignacion ? asignacion.ruta.nombre : "Tu ruta de formación"}
+        subtitle={
+          !asignacion
+            ? "Tu ruta de formación"
+            : asignacion.origen === "PERSONALIZADA"
+              ? "Plan personalizado según tu evaluación previa. Cada curso indica por qué te lo asignaron."
+              : asignacion.ruta.nombre
+        }
         stats={
           resumen
             ? [

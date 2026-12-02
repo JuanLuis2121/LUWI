@@ -17,6 +17,7 @@ function tituloDe(pathname) {
   if (pathname.startsWith("/mi-formacion/")) return "Curso";
   if (pathname.startsWith("/mi-formacion")) return "Mi formación";
   if (pathname.startsWith("/mi-perfil")) return "Mi perfil";
+  if (pathname.startsWith("/evaluacion-previa")) return "Evaluación previa";
   return "Inicio";
 }
 

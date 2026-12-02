@@ -1,14 +1,20 @@
 import { request } from "./api";
 
-// Del back al front: _id -> id, empresa -> empresaId
+const idDe = (x) => String(typeof x === "object" && x !== null ? x._id ?? x.id : x);
+
+// Del back al front: _id -> id, empresa -> empresaId.
+// competencias llega poblada ({ _id, nombre, categoria, estado }): el formulario usa los ids
+// y competenciasInfo guarda los nombres para mostrarlos.
 const fromApi = (p) => ({
   ...p,
   id: p._id ?? p.id,
   empresaId: typeof p.empresa === "object" ? p.empresa?._id ?? p.empresa?.id : p.empresa,
+  competencias: (p.competencias ?? []).filter(Boolean).map(idDe),
+  competenciasInfo: (p.competencias ?? []).filter((c) => c && typeof c === "object"),
 });
 
 // Del front al back: empresaId -> empresa
-const toApi = ({ empresaId, id, ...rest }) => ({ ...rest, empresa: empresaId });
+const toApi = ({ empresaId, id, competenciasInfo, ...rest }) => ({ ...rest, empresa: empresaId });
 
 // Por si el back responde { data: [...] } en vez de un arreglo directo
 const unwrap = (res) => res?.data ?? res;

@@ -55,4 +55,23 @@ export const empresasService = {
       fallback: "No se pudo eliminar la empresa",
     });
   },
+
+  // USUARIOS DE RR. HH. DE LA EMPRESA (BE-3 / FE-3). Solo el ADMIN.
+  // [{ id, nombre, email, role, estadoCuenta, invitacionVence, invitacionVencida }]
+  usuarios: async (id) => {
+    const res = await request(`/empresas/${id}/usuarios`, {
+      fallback: "No se pudieron cargar los usuarios de la empresa",
+    });
+
+    return unwrap(res)?.usuarios ?? [];
+  },
+
+  // INVITAR A UN USUARIO DE RR. HH.
+  // Devuelve { message, correoEnviado, enlaceActivacion? } (el enlace llega si el correo falló).
+  invitarRRHH: (id, correo) =>
+    request(`/empresas/${id}/invitaciones/rrhh`, {
+      method: "POST",
+      body: { correo },
+      fallback: "No se pudo enviar la invitación",
+    }),
 };

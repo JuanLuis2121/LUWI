@@ -9,7 +9,7 @@ import { ROLES } from "./roles";
 // (backend/src/middlewares/permisos.middleware.js).
 //
 //   ADMIN       -> nosotros, el equipo LUWI: todo, en todas las empresas.
-//   RRHH        -> solo lo de su empresa (sin Empresas).
+//   RRHH        -> solo lo de su empresa (sin Empresas ni el catálogo de competencias).
 //   POSTULANTE  -> tiene su propio espacio (/inicio), no entra al panel.
 //
 // "empresa" (ADMIN-EMPRESA) se retiró; si queda algún usuario sin migrar,
@@ -19,6 +19,7 @@ import { ROLES } from "./roles";
 export const MODULOS = {
   INICIO: "inicio",
   EMPRESAS: "empresas",
+  COMPETENCIAS: "competencias",
   PUESTOS: "puestos",
   POSTULANTES: "postulantes",
   CURSOS: "cursos",
@@ -33,8 +34,10 @@ const ACCESOS = {
     ver: TODOS,
     crear: [MODULOS.EMPRESAS, MODULOS.PUESTOS, MODULOS.CURSOS, MODULOS.EVALUACIONES, MODULOS.RUTAS],
   },
+  // Empresas y el catálogo de competencias son del equipo LUWI (backend: empresas.gestionar
+  // y competencias.gestionar solo ADMIN). RR. HH. consulta competencias desde el formulario de puesto.
   [ROLES.RRHH]: {
-    ver: TODOS.filter((m) => m !== MODULOS.EMPRESAS),
+    ver: TODOS.filter((m) => m !== MODULOS.EMPRESAS && m !== MODULOS.COMPETENCIAS),
     crear: [MODULOS.PUESTOS, MODULOS.CURSOS, MODULOS.EVALUACIONES, MODULOS.RUTAS],
   },
 };

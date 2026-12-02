@@ -4,6 +4,7 @@ import { puestosService } from "../../services/puestosService";
 import { Badge, Bubble } from "../../components/AdminUI";
 import { BuildingIcon, BriefcaseIcon } from "../../components/dashboard/icons";
 import { DrawerField } from "../../components/ui/Drawer";
+import UsuariosEmpresa from "../../components/empresas/UsuariosEmpresa";
 
 const puestosDe = (empresa, lookups) =>
   (lookups.puestos ?? []).filter((p) => p.empresaId === empresa.id);
@@ -34,6 +35,9 @@ export const empresasConfig = {
   },
 
   service: empresasService,
+
+  // FE-3: en el detalle de la empresa, sus usuarios de RR. HH. y el botón para invitar.
+  viewExtra: (empresa) => <UsuariosEmpresa empresa={empresa} />,
   lookups: { puestos: () => puestosService.list() },
 
   searchText: (i) => `${i.nombre} ${i.sector} ${i.correo}`,

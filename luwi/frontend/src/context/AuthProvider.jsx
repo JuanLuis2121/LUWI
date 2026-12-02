@@ -4,7 +4,6 @@ import {
   getSessionUser,
   loginUser,
   logoutUser,
-  registerUser,
 } from "../services/authService";
 
 export function AuthProvider({ children }) {
@@ -32,8 +31,6 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
 
-  const register = useCallback((payload) => registerUser(payload), []);
-
   const logout = useCallback(async () => {
     try {
       await logoutUser();
@@ -44,8 +41,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, cargando, login, register, logout }),
-    [user, cargando, login, register, logout]
+    () => ({ user, cargando, login, logout }),
+    [user, cargando, login, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,10 +1,12 @@
 import Icon from "./Icon";
+import CompetenciasSelector from "./CompetenciasSelector";
 
 export default function FormField({
   field,
   value,
   error,
   options = [],
+  extras = [],
   disabled,
   onChange,
 }) {
@@ -28,7 +30,19 @@ export default function FormField({
 
   let control;
 
-  if (field.type === "select") {
+  if (field.type === "competencias") {
+    control = (
+      <CompetenciasSelector
+        id={id}
+        value={Array.isArray(value) ? value : []}
+        catalogo={options}
+        extras={extras}
+        disabled={disabled}
+        error={error}
+        onChange={(lista) => onChange(field.name, lista)}
+      />
+    );
+  } else if (field.type === "select") {
     control = (
       <select {...common} className={base}>
         <option value="">{field.placeholder}</option>
@@ -63,7 +77,7 @@ export default function FormField({
   return (
     <div className={field.half ? "" : "sm:col-span-2"}>
       <label
-        htmlFor={id}
+        htmlFor={field.type === "competencias" ? undefined : id}
         className="mb-1.5 block text-xs font-bold text-admin-ink"
       >
         {field.label}
