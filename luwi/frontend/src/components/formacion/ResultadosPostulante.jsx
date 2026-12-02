@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Icon from "../Icon";
 import { ActionButton } from "../AdminUI";
 import { ErrorBanner } from "../FormControls";
@@ -196,12 +196,17 @@ function DetalleResultadoDrawer({ item, onClose }) {
 /**
  * Sección de Resultados de evaluaciones dentro de la Ficha del postulante (Entrega 5 - María C).
  */
-export default function ResultadosPostulante({ procesoId, postulanteId }) {
+export default function ResultadosPostulante({ procesoId, postulanteId, onDatos }) {
   const [resultados, setResultados] = useState([]);
   const [resumen, setResumen] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [seleccionado, setSeleccionado] = useState(null);
+
+  const onDatosRef = useRef(onDatos);
+  useEffect(() => {
+    onDatosRef.current = onDatos;
+  });
 
   const cargar = useCallback(async () => {
     if (!procesoId && !postulanteId) return;
@@ -213,6 +218,7 @@ export default function ResultadosPostulante({ procesoId, postulanteId }) {
         : await getResultadosPorPostulante(postulanteId);
       setResultados(res.data ?? []);
       setResumen(res.resumen ?? null);
+      onDatosRef.current?.({ resultados: res.data ?? [], resumen: res.resumen ?? null });
     } catch (err) {
       setError(err.message || "No se pudieron cargar los resultados del postulante.");
     } finally {

@@ -209,6 +209,18 @@ input:-webkit-autofill:focus {
   }
 }
 
+/* Reporte imprimible limpio para PDF (FE-14) */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
 /* ---------- Cómo funciona: tarjetas con panel girado ----------
    Tarjeta blanca al frente y panel azul girado detrás. La última tarjeta que cayó
    (o la que tiene el cursor encima) se levanta y su panel azul gira un poco más. */

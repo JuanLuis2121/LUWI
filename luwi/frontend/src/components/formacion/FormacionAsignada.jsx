@@ -214,7 +214,7 @@ function AsignarRuta({ proceso, rutaActualId, onAsignada, onCancelar }) {
  *   procesoId  id del ProcesoFormacion del postulante.
  *   onProceso  opcional; recibe los datos del proceso cuando se cargan.
  */
-export default function FormacionAsignada({ procesoId, onProceso }) {
+export default function FormacionAsignada({ procesoId, onProceso, onDatos, refreshKey = 0 }) {
   // Proceso y avance (progreso de Marlon)
   const [progreso, setProgreso] = useState(null);
   // Ruta asignada (Naomi): de aquí salen los cursos, el orden y el acceso
@@ -231,8 +231,10 @@ export default function FormacionAsignada({ procesoId, onProceso }) {
   const [aBloquear, setABloquear] = useState(null);
   // En una ref para que una función nueva en cada render no provoque recargas
   const onProcesoRef = useRef(onProceso);
+  const onDatosRef = useRef(onDatos);
   useEffect(() => {
     onProcesoRef.current = onProceso;
+    onDatosRef.current = onDatos;
   });
 
   const cargar = useCallback(async () => {
@@ -244,6 +246,7 @@ export default function FormacionAsignada({ procesoId, onProceso }) {
       setAsignacion(asig);
       setCargado(true);
       onProcesoRef.current?.(prog.proceso);
+      onDatosRef.current?.({ proceso: prog.proceso, asignacion: asig, progreso: prog.asignacion ?? null });
     } catch (e) {
       setErrorCarga(e.message);
     } finally {
@@ -253,7 +256,7 @@ export default function FormacionAsignada({ procesoId, onProceso }) {
 
   useEffect(() => {
     cargar();
-  }, [cargar]);
+  }, [cargar, refreshKey]);
 
   // El progreso solo vale si es de la misma asignación que se muestra
   const progresoVigente =
