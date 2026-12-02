@@ -56,3 +56,18 @@ export async function crearPostulante({ nombre, correo, telefono, habilidades, p
     mensaje: json.message,
   };
 }
+
+// Reenvía la invitación y genera un nuevo enlace de activación (BE-1 / FE-5).
+// Invalida el enlace anterior y devuelve el nuevo para copiarlo si el correo no llega.
+export async function reenviarInvitacion(candidatoId) {
+  const json = await request(`/candidatos/${candidatoId}/reenviar-invitacion`, {
+    method: "POST",
+    fallback: "No se pudo generar un nuevo enlace de activación",
+  });
+  return {
+    enlaceActivacion: json.data?.enlaceActivacion ?? null,
+    expiraEn: json.data?.expiraEn ?? null,
+    correoEnviado: json.data?.correoEnviado !== false,
+    message: json.message ?? "Enlace de activación generado.",
+  };
+}

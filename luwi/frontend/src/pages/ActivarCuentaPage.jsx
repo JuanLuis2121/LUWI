@@ -48,6 +48,7 @@ export default function ActivarCuentaPage() {
 
   const [form, setForm] = useState({ password: "", confirmar: "", nombreCompleto: "" });
   const [pedirNombre, setPedirNombre] = useState(false);
+  const [enlaceVencido, setEnlaceVencido] = useState(false);
   const [errores, setErrores] = useState({});
   const [errorServidor, setErrorServidor] = useState("");
   const [cargando, setCargando] = useState(false);
@@ -88,15 +89,19 @@ export default function ActivarCuentaPage() {
       });
       navigate("/login", {
         replace: true,
-        state: { message: "¡Tu cuenta está activa! Ya puedes iniciar sesión con tu correo y tu nueva contraseña." },
+        state: { message: "Tu cuenta está activa, ya puedes iniciar sesión." },
       });
     } catch (err) {
+      const msg = err.message || "No se pudo activar la cuenta.";
       // Las cuentas de RR. HH. deben indicar su nombre: se muestra el campo y se vuelve a enviar
-      if (/nombre completo/i.test(err.message) && !pedirNombre) {
+      if (/nombre completo/i.test(msg) && !pedirNombre) {
         setPedirNombre(true);
         setErrorServidor("Escribe tu nombre completo para terminar de activar tu cuenta.");
       } else {
-        setErrorServidor(err.message || "No se pudo activar la cuenta.");
+        if (/expir|venci|inv[aá]lid|utilizad|ya est[aá] activ/i.test(msg)) {
+          setEnlaceVencido(true);
+        }
+        setErrorServidor(msg);
       }
     } finally {
       setCargando(false);
@@ -184,6 +189,19 @@ export default function ActivarCuentaPage() {
         />
 
         <FormMessage type="error">{errorServidor}</FormMessage>
+
+        {enlaceVencido && (
+          <div className="rounded-2xl border border-luwi-fawn/45 bg-luwi-antique/60 px-4 py-3 text-xs leading-relaxed text-luwi-profundo">
+            <p className="font-semibold">¿Tu enlace venció o ya fue usado?</p>
+            <p className="mt-1 text-luwi-texto">
+              Solicita a Recursos Humanos que genere un nuevo enlace de activación desde tu ficha, o{" "}
+              <Link to="/login" className="font-semibold text-luwi-medio underline">
+                intenta iniciar sesión
+              </Link>{" "}
+              si ya activaste tu cuenta.
+            </p>
+          </div>
+        )}
 
         <div className="pt-1">
           <Button type="submit" loading={cargando} loadingText="Activando…">

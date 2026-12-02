@@ -25,25 +25,29 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-luwi-panel font-poppins">
-      <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} items={menu} />
+    <div className="min-h-screen bg-luwi-panel font-poppins print:bg-white">
+      <div className="print:hidden">
+        <Sidebar open={menuOpen} onClose={() => setMenuOpen(false)} onLogout={handleLogout} items={menu} />
+      </div>
 
-      <div className="lg:pl-64">
-        <Topbar
-          onMenuClick={() => setMenuOpen(true)}
-          left={
-            <>
-              <p className="truncate text-sm font-semibold text-luwi-profundo md:hidden">Panel de control</p>
-              <div className="hidden w-full md:block">
-                <CommandSearch />
-              </div>
-            </>
-          }
-        >
-          <NotificationBell />
-          <CreateMenu />
-        </Topbar>
-        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8">
+      <div className="lg:pl-64 print:pl-0">
+        <div className="print:hidden">
+          <Topbar
+            onMenuClick={() => setMenuOpen(true)}
+            left={
+              <>
+                <p className="truncate text-sm font-semibold text-luwi-profundo md:hidden">Panel de control</p>
+                <div className="hidden w-full md:block">
+                  <CommandSearch />
+                </div>
+              </>
+            }
+          >
+            <NotificationBell />
+            <CreateMenu />
+          </Topbar>
+        </div>
+        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-8 sm:py-8 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

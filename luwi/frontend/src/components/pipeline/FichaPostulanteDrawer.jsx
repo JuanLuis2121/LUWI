@@ -4,6 +4,7 @@ import { ActionButton } from "../AdminUI";
 import { ExpandIcon } from "../ui/icons";
 import { Avatar, BarraAvance, EtiquetaCuenta, EtiquetaEstado, FlagIcon, PauseIcon, PlayIcon, RouteMiniIcon, UsersIcon } from "./Piezas";
 import { getFormacionProceso, cambiarAccesoCurso } from "../../services/asignacionesService";
+import { reenviarInvitacion } from "../../services/procesosService";
 import { useToast } from "../ui/toast";
 import { ETAPAS, ETAPA_POR_KEY, diasDesde, formatoFecha } from "../../utils/pipeline";
 
@@ -175,6 +176,14 @@ function Seccion({ titulo, children, accion }) {
  * - onRecargar(): refresca el pipeline después de cambiar accesos.
  */
 export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onAsignar, onEstado, onRecargar, ocupada }) {
+  const toast = useToast();
+  const [copiandoEnlace, setCopiandoEnlace] = useState(false);
+  const [enlaceGenerado, setEnlaceGenerado] = useState("");
+
+  useEffect(() => {
+    setEnlaceGenerado("");
+  }, [tarjeta?.key]);
+
   if (!tarjeta) return null;
 
   const { proceso, postulante } = tarjeta;
@@ -183,6 +192,35 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
   const suspendido = proceso?.estado === "SUSPENDIDO";
   const finalizado = proceso?.estado === "FINALIZADO";
   const dias = diasDesde(proceso?.fechaInicio);
+
+  async function copiarEnlaceActivacion() {
+    if (!postulante?.id) return;
+    setCopiandoEnlace(true);
+    try {
+      const res = await reenviarInvitacion(postulante.id);
+      if (res.enlaceActivacion) {
+        setEnlaceGenerado(res.enlaceActivacion);
+        let copiado = false;
+        try {
+          await navigator.clipboard.writeText(res.enlaceActivacion);
+          copiado = true;
+        } catch {
+          copiado = false;
+        }
+        toast({
+          variant: "success",
+          title: copiado ? "Enlace de activación copiado" : "Enlace de activación generado",
+          description: copiado
+            ? "Ya está en tu portapapeles para compartirlo con el postulante."
+            : res.message,
+        });
+      }
+    } catch (e) {
+      toast({ variant: "error", title: "No se pudo generar el enlace", description: e.message });
+    } finally {
+      setCopiandoEnlace(false);
+    }
+  }
 
   const footer = (
     <>
@@ -217,9 +255,9 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
         </ActionButton>
       )}
       {proceso && (
-        <ActionButton to={`/dashboard/postulantes/${proceso.id}`} title="Abrir la ficha completa">
+        <ActionButton variant="primary" to={`/dashboard/postulantes/${proceso.id}`} title="Abrir la ficha completa">
           <ExpandIcon className="h-4 w-4" />
-          Ficha
+          Ficha completa
         </ActionButton>
       )}
     </>
@@ -247,6 +285,36 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
         <div className="mt-4">
           <Recorrido etapa={tarjeta.etapa} />
         </div>
+        {proceso && (
+          <div className="mt-4 border-t border-luwi-linea/60 pt-3">
+            <ActionButton
+              size="sm"
+              variant="primary"
+              to={`/dashboard/postulantes/${proceso.id}`}
+              className="w-full justify-center"
+            >
+              <ExpandIcon className="h-4 w-4" />
+              Abrir ficha completa (Evaluación previa, IA y reporte)
+            </ActionButton>
+          </div>
+        )}
+        {postulante?.cuenta === "PENDIENTE" && (
+          <div className="mt-4 border-t border-luwi-linea/60 pt-3">
+            <ActionButton size="sm" variant="fawn" disabled={copiandoEnlace} onClick={copiarEnlaceActivacion} className="w-full justify-center">
+              {copiandoEnlace ? "Generando enlace…" : "Copiar enlace de activación"}
+            </ActionButton>
+            {enlaceGenerado && (
+              <input
+                type="text"
+                readOnly
+                value={enlaceGenerado}
+                onFocus={(e) => e.target.select()}
+                aria-label="Enlace de activación"
+                className="mt-2 h-9 w-full rounded-xl border border-luwi-linea bg-white px-3 text-[11px] text-luwi-profundo"
+              />
+            )}
+          </div>
+        )}
       </div>
 
       {proceso && (
