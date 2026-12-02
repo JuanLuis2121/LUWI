@@ -231,7 +231,7 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
         </ActionButton>
       )}
       {proceso && !asignacion && !suspendido && !finalizado && (
-        <ActionButton variant="primary" onClick={() => onAsignar(tarjeta)} disabled={ocupada}>
+        <ActionButton onClick={() => onAsignar(tarjeta)} disabled={ocupada} title="Asignar una ruta ya armada, sin evaluación previa">
           <RouteMiniIcon className="h-4 w-4" />
           Asignar ruta
         </ActionButton>
@@ -255,9 +255,9 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
         </ActionButton>
       )}
       {proceso && (
-        <ActionButton variant="primary" to={`/dashboard/postulantes/${proceso.id}`} title="Abrir la ficha completa">
+        <ActionButton variant="primary" to={`/dashboard/postulantes/${proceso.id}`}>
           <ExpandIcon className="h-4 w-4" />
-          Ficha completa
+          Ver ficha completa
         </ActionButton>
       )}
     </>
@@ -285,19 +285,7 @@ export default function FichaPostulanteDrawer({ tarjeta, onClose, onIniciar, onA
         <div className="mt-4">
           <Recorrido etapa={tarjeta.etapa} />
         </div>
-        {proceso && (
-          <div className="mt-4 border-t border-luwi-linea/60 pt-3">
-            <ActionButton
-              size="sm"
-              variant="primary"
-              to={`/dashboard/postulantes/${proceso.id}`}
-              className="w-full justify-center"
-            >
-              <ExpandIcon className="h-4 w-4" />
-              Abrir ficha completa (Evaluación previa, IA y reporte)
-            </ActionButton>
-          </div>
-        )}
+
         {postulante?.cuenta === "PENDIENTE" && (
           <div className="mt-4 border-t border-luwi-linea/60 pt-3">
             <ActionButton size="sm" variant="fawn" disabled={copiandoEnlace} onClick={copiarEnlaceActivacion} className="w-full justify-center">

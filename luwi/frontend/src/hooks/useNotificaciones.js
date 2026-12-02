@@ -2,14 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getCursos } from "../services/cursosService";
 import { getRutas } from "../services/rutasService";
 import { puestosService } from "../services/puestosService";
-import { empresasService } from "../services/empresasService";
-import useAuth from "./useAuth";
-import { MODULOS, puedeVer } from "../utils/accesos";
 
 const CLAVE_LEIDAS = "luwi-notificaciones-leidas";
 const DIA_MS = 864e5;
 const DIAS_BORRADOR = 7; // un curso en borrador más de estos días genera aviso
-const DIAS_NUEVOS = 7; // registros creados en estos días aparecen como novedad
 const REFRESCO_MS = 60_000;
 
 const idDe = (x) => String(x?._id ?? x?.id ?? x ?? "");
@@ -33,7 +29,7 @@ function guardarLeidas(set) {
 }
 
 /** Construye los avisos a partir de los datos reales de la plataforma. */
-function construir({ cursos, rutas, puestos, empresas }) {
+function construir({ cursos, rutas, puestos }) {
   const avisos = [];
   const ahora = Date.now();
 
@@ -52,17 +48,16 @@ function construir({ cursos, rutas, puestos, empresas }) {
     });
   }
 
-  // 2. Puestos sin ruta de aprendizaje
-  const conRuta = new Set(rutas.map((r) => idDe(r.puesto)));
+  // 2. Puestos sin competencias (sin ellas no se puede generar la evaluación previa)
   for (const p of puestos) {
-    if (conRuta.has(idDe(p))) continue;
+    if ((p.competencias ?? []).length) continue;
     avisos.push({
-      id: `sin-ruta-${idDe(p)}`,
+      id: `sin-competencias-${idDe(p)}`,
       tipo: "alerta",
-      titulo: `El puesto “${p.titulo}” no tiene ruta`,
-      detalle: "Sus candidatos aún no tienen formación asignada.",
+      titulo: `El puesto “${p.titulo}” no tiene competencias`,
+      detalle: "Agrégalas para poder generar la evaluación previa.",
       fecha: p.createdAt ?? new Date(ahora).toISOString(),
-      to: "/dashboard/rutas/nuevo",
+      to: `/dashboard/puestos/${idDe(p)}/editar`,
     });
   }
 
@@ -79,25 +74,7 @@ function construir({ cursos, rutas, puestos, empresas }) {
     });
   }
 
-  // 4. Novedades recientes
-  const nuevos = [
-    ...empresas.map((e) => ({ x: e, texto: `Nueva empresa: ${e.nombre}`, to: `/dashboard/empresas/${idDe(e)}` })),
-    ...puestos.map((p) => ({ x: p, texto: `Nuevo puesto: ${p.titulo}`, to: `/dashboard/puestos/${idDe(p)}` })),
-    ...cursos.map((c) => ({ x: c, texto: `Nuevo curso: ${c.titulo}`, to: `/dashboard/cursos/${idDe(c)}/unidades` })),
-    ...rutas.map((r) => ({ x: r, texto: `Nueva ruta: ${r.nombre}`, to: `/dashboard/rutas/${idDe(r)}` })),
-  ];
-  for (const n of nuevos) {
-    if (!n.x.createdAt || diasDesde(n.x.createdAt) > DIAS_NUEVOS) continue;
-    avisos.push({
-      id: `nuevo-${idDe(n.x)}`,
-      tipo: "novedad",
-      titulo: n.texto,
-      detalle: "Registro creado recientemente.",
-      fecha: n.x.createdAt,
-      to: n.to,
-    });
-  }
-
+  // Solo avisos que piden una acción: los registros nuevos ya se ven en "Actividad reciente".
   return avisos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 }
 
@@ -106,9 +83,6 @@ function construir({ cursos, rutas, puestos, empresas }) {
  * Devuelve los avisos, cuáles están sin leer y funciones para marcarlos.
  */
 export default function useNotificaciones() {
-  const { user } = useAuth();
-  // RR. HH. no recibe avisos de empresas nuevas (no gestiona empresas)
-  const veEmpresas = puedeVer(user?.rol, MODULOS.EMPRESAS);
   const [avisos, setAvisos] = useState([]);
   const [leidas, setLeidas] = useState(leerLeidas);
   const [cargando, setCargando] = useState(true);
@@ -117,16 +91,11 @@ export default function useNotificaciones() {
   const cargar = useCallback(async (forzar = false) => {
     if (!forzar && Date.now() - ultimaCarga.current < REFRESCO_MS) return;
     ultimaCarga.current = Date.now();
-    const [cursos, rutas, puestos, empresas] = await Promise.allSettled([
-      getCursos(),
-      getRutas(),
-      puestosService.list(),
-      veEmpresas ? empresasService.list() : Promise.resolve([]),
-    ]);
+    const [cursos, rutas, puestos] = await Promise.allSettled([getCursos(), getRutas(), puestosService.list()]);
     const ok = (r) => (r.status === "fulfilled" ? r.value : []);
-    setAvisos(construir({ cursos: ok(cursos), rutas: ok(rutas), puestos: ok(puestos), empresas: ok(empresas) }));
+    setAvisos(construir({ cursos: ok(cursos), rutas: ok(rutas), puestos: ok(puestos) }));
     setCargando(false);
-  }, [veEmpresas]);
+  }, []);
 
   useEffect(() => {
     cargar(true);

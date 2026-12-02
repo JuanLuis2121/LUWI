@@ -74,7 +74,7 @@ export default function TablaPipeline({ tarjetas, seleccion, onSeleccionar, onSe
                       <p className="mt-1 max-w-[220px] truncate text-[11px] text-luwi-texto/70">{asignacion.ruta?.nombre}</p>
                     </div>
                   ) : (
-                    <span className="text-xs text-luwi-texto/60">Sin ruta</span>
+                    <span className="text-xs text-luwi-texto/60">Sin cursos</span>
                   )}
                 </td>
                 <td className="px-4 py-3.5">

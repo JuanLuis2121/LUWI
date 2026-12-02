@@ -270,7 +270,7 @@ export default function EvaluacionPreguntasPage() {
         <>
           <PageHeader
             icon={CheckCircleIcon}
-            seccion={evaluacion?.curso?.titulo ? `Curso · ${evaluacion.curso.titulo}` : "Administración de preguntas"}
+            seccion={evaluacion?.curso?.titulo ? `Curso: ${evaluacion.curso.titulo}` : undefined}
             title={evaluacion?.titulo ?? "Evaluación"}
             subtitle={evaluacion?.descripcion || "Administra el banco de preguntas, opciones y puntuación de esta evaluación."}
             stats={[

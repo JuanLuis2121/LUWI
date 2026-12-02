@@ -20,9 +20,8 @@ const sectorPrincipal = (items) => {
 export const empresasConfig = {
   basePath: "/dashboard/empresas",
   title: "Empresas",
-  seccion: "Organización",
   icon: BuildingIcon,
-  subtitle: "Administra las empresas registradas en la plataforma.",
+  subtitle: "Empresas que usan LUWI y su personal de Recursos Humanos.",
   newLabel: "Nueva empresa",
   backLabel: "Volver a Empresas",
   searchPlaceholder: "Buscar por nombre, sector o correo",
@@ -32,6 +31,11 @@ export const empresasConfig = {
     create: "Nueva empresa",
     edit: "Editar empresa",
     view: "Detalle de la empresa",
+  },
+  formSubtitles: {
+    create: "Después podrás invitar a su personal de Recursos Humanos.",
+    edit: "Actualiza los datos de la empresa.",
+    view: "Datos de la empresa y su personal de Recursos Humanos.",
   },
 
   service: empresasService,
@@ -190,14 +194,6 @@ export const empresasConfig = {
       required: true,
       requiredMsg: "Escribe un correo electrónico.",
       half: true,
-    },
-    {
-      name: "password",
-      label: "Contraseña",
-      type: "password",
-      placeholder: "Mínimo 8 caracteres",
-      required: true,
-      requiredMsg: "La contraseña debe tener al menos 8 caracteres.",
     },
   ],
 };

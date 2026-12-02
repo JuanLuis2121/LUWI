@@ -102,7 +102,7 @@ function FormularioModal({ open, inicial, onClose, onGuardada }) {
       bloqueado={guardando}
       icon={SparkIcon}
       title={esEdicion ? "Editar competencia" : "Nueva competencia"}
-      subtitle="Los puestos y cursos la usarán para medir y cubrir brechas."
+      subtitle="Podrás asignarla a puestos y cursos."
       footer={
         <>
           <ActionButton onClick={onClose} disabled={guardando}>
@@ -228,9 +228,8 @@ export default function CompetenciasPage() {
     <div>
       <PageHeader
         icon={SparkIcon}
-        seccion="Organización"
         title="Competencias"
-        subtitle="Catálogo que usan los puestos y los cursos. La IA arma la evaluación previa con estas competencias."
+        subtitle="Habilidades que piden los puestos y que enseñan los cursos."
         stats={[
           { label: "Activas", value: activas.length },
           { label: "Técnicas", value: activas.filter((c) => c.categoria === "TECNICA").length },

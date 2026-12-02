@@ -212,10 +212,8 @@ export default function ModuleFormPage({ config, mode }) {
             {config.formTitles[mode]}
           </h1>
           <p className="mt-0.5 text-sm text-luwi-texto">
-            {mode === "create" &&
-              "Completa los datos para crear un nuevo registro."}
-            {mode === "edit" && "Modifica los datos del registro."}
-            {mode === "view" && "Consulta los detalles del registro."}
+            {config.formSubtitles?.[mode] ??
+              (mode === "create" ? "Completa los datos." : mode === "edit" ? "Actualiza los datos." : "")}
           </p>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import CaminoSerpiente from "../rutas/CaminoSerpiente";
 import { situacionCurso } from "../../utils/formacion";
+import { RouteIcon } from "../dashboard/icons";
 
 const LEYENDA = [
   { cls: "bg-luwi-fawn", texto: "Completado" },
@@ -13,7 +14,7 @@ const LEYENDA = [
  * Camino de la ruta del postulante: cursos como paradas, el tramo recorrido
  * en verde-azul y un pin "Tú" en el curso actual.
  */
-export default function TuCamino({ resumen, titulo = "Tu camino", subtitulo, accion }) {
+export default function TuCamino({ resumen, titulo = "Tu ruta", subtitulo, accion }) {
   const actualId = resumen.actual?.cursoAsignadoId;
   const cursos = resumen.cursos.map((c) => ({ ...c, id: c.cursoAsignadoId }));
   const estados = resumen.cursos.map((c) => situacionCurso(c, actualId));
@@ -21,13 +22,11 @@ export default function TuCamino({ resumen, titulo = "Tu camino", subtitulo, acc
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-luwi-linea/80 bg-[radial-gradient(ellipse_at_10%_0%,#F8E6D2_0%,#FFFFFF_58%)] p-5 shadow-[0_10px_30px_-18px_rgba(17,22,82,0.28)] sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.4] [background-image:radial-gradient(circle_at_1px_1px,#e5d5bf_1px,transparent_0)] [background-size:20px_20px]"
-      />
       <header className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-luwi-cristal-fondo text-lg">🗺️</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-luwi-cristal-fondo text-luwi-medio">
+            <RouteIcon className="h-[18px] w-[18px]" />
+          </span>
           <div>
             <h2 className="text-[15px] font-semibold text-luwi-profundo">{titulo}</h2>
             {subtitulo && <p className="mt-0.5 text-xs text-luwi-texto/75">{subtitulo}</p>}

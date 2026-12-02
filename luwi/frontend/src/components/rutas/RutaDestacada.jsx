@@ -60,7 +60,6 @@ export default function RutaDestacada({ rutas, onAbrir }) {
         <div className="w-full min-w-0 lg:w-auto lg:flex-1">
           <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F0D4A4]">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-luwi-fawn opacity-60 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-luwi-fawn" />
             </span>
             Ruta destacada
@@ -147,7 +146,7 @@ export default function RutaDestacada({ rutas, onAbrir }) {
             to={`/dashboard/rutas/${ruta.id}`}
             className="ml-1 inline-flex h-10 items-center gap-2 rounded-xl bg-colonial-fawn px-4 text-sm font-bold text-luwi-profundo shadow-[0_10px_24px_-12px_rgba(15,20,76,0.5)] transition hover:-translate-y-0.5 hover:brightness-105"
           >
-            Ver roadmap
+            Ver ruta
             <ChevronRightIcon className="h-4 w-4" />
           </Link>
         </div>

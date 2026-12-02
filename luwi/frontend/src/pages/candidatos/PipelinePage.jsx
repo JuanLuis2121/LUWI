@@ -331,7 +331,7 @@ export default function PipelinePage() {
   const contenido = loading ? (
     <TableSkeleton />
   ) : error ? (
-    <EmptyState icon={UsersIcon} title="No se pudo cargar el pipeline" text={error} action={<ActionButton onClick={recargar}>Reintentar</ActionButton>} />
+    <EmptyState icon={UsersIcon} title="No se pudieron cargar los postulantes" text={error} action={<ActionButton onClick={recargar}>Reintentar</ActionButton>} />
   ) : visibles.length === 0 ? (
     <EmptyState
       icon={UsersIcon}
@@ -366,9 +366,8 @@ export default function PipelinePage() {
     <div>
       <PageHeader
         icon={UsersIcon}
-        seccion="Talento"
-        title="Pipeline de postulantes"
-        subtitle="Sigue a cada postulante desde su registro hasta que está listo para el puesto."
+        title="Postulantes"
+        subtitle="Inscribe postulantes y sigue su formación."
         stats={loading || error ? [] : stats}
         action={botonNuevo}
       />

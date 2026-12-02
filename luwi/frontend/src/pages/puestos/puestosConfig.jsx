@@ -26,9 +26,8 @@ const empresaNombre = (i, lookups) =>
 export const puestosConfig = {
   basePath: "/dashboard/puestos",
   title: "Puestos",
-  seccion: "Organización",
   icon: BriefcaseIcon,
-  subtitle: "Administra los puestos de trabajo publicados por cada empresa.",
+  subtitle: "Puestos de cada empresa y las competencias que exigen.",
   newLabel: "Nuevo puesto",
   backLabel: "Volver a Puestos",
   searchPlaceholder: "Buscar por título, empresa o descripción",
@@ -37,6 +36,11 @@ export const puestosConfig = {
     create: "Nuevo puesto",
     edit: "Editar puesto",
     view: "Detalle del puesto",
+  },
+  formSubtitles: {
+    create: "Las competencias que elijas se usan para armar la evaluación previa.",
+    edit: "Las competencias que elijas se usan para armar la evaluación previa.",
+    view: "",
   },
   service: puestosService,
   lookups: { empresas: () => empresasService.list(), competencias: () => getCompetencias() },
@@ -182,7 +186,7 @@ export const puestosConfigPara = (rol) => {
 
   return {
     ...puestosConfig,
-    subtitle: "Administra los puestos de trabajo de tu empresa.",
+    subtitle: "Puestos de tu empresa y las competencias que exigen.",
     searchPlaceholder: "Buscar por título o descripción",
     lookups: { competencias: () => getCompetencias() },
     searchText: (i) => `${i.titulo} ${i.descripcion}`,

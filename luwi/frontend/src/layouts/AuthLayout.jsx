@@ -1,35 +1,6 @@
 import { motion, useReducedMotion } from "motion/react";
 import Logo, { LuwiIsotipo } from "../components/Logo";
 
-const trazo = {
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.9,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-};
-
-const RutaIcon = (p) => (
-  <svg {...trazo} {...p}><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3 3 0 000-6H9a3 3 0 010-6h7" /></svg>
-);
-const ChispaIcon = (p) => (
-  <svg {...trazo} {...p}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" /></svg>
-);
-
-function TarjetaFlotante({ className = "", retraso = "0s", children }) {
-  return (
-    <div
-      aria-hidden="true"
-      style={{ animationDelay: retraso }}
-      className={`pointer-events-none absolute hidden rounded-2xl border border-luwi-linea bg-white/85 p-3.5 shadow-[0_18px_40px_-20px_rgba(17,22,82,0.3)] backdrop-blur-xl animate-[flotar_7s_ease-in-out_infinite] motion-reduce:animate-none min-[1720px]:[@media(min-height:820px)]:block ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function Fondo() {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -61,30 +32,6 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-colonial-auth px-4 py-8 font-poppins sm:px-6">
       <Fondo />
-
-      <TarjetaFlotante className="left-[4%] top-[16%] w-[264px]">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-colonial-btn text-white">
-            <RutaIcon className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-luwi-profundo">Rutas personalizadas</p>
-            <p className="text-xs text-luwi-texto">Según el puesto al que aplicas</p>
-          </div>
-        </div>
-      </TarjetaFlotante>
-
-      <TarjetaFlotante className="right-[4%] top-[20%] w-[264px]" retraso="-3.5s">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-luwi-antique text-luwi-fawn-deep">
-            <ChispaIcon className="h-5 w-5" />
-          </span>
-          <div>
-            <p className="text-sm font-semibold text-luwi-profundo">Formación con IA</p>
-            <p className="text-xs text-luwi-texto">Detecta brechas y sugiere cursos</p>
-          </div>
-        </div>
-      </TarjetaFlotante>
 
       <div className="relative w-full max-w-md lg:max-w-[1040px]">
         <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-[44px] bg-gradient-to-br from-luwi-medio/15 via-white/40 to-luwi-fawn/30 opacity-85 blur-2xl" />
@@ -168,27 +115,6 @@ export default function AuthLayout({ title, subtitle, footer, children }) {
                 </motion.div>
               </div>
 
-              <motion.div
-                initial={reducido ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.15 }}
-                className="absolute -bottom-3 right-0 w-[236px] rounded-2xl border border-luwi-linea/80 bg-white p-4 text-luwi-profundo shadow-[0_20px_40px_-14px_rgba(15,20,76,0.35)]"
-              >
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span>Tu ruta activa</span>
-                  <span className="text-luwi-medio">78%</span>
-                </div>
-                <p className="mt-1 text-xs text-luwi-texto">Formación personalizada</p>
-                <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-luwi-antique">
-                  <motion.div
-                    initial={reducido ? { width: "78%" } : { width: "0%" }}
-                    animate={{ width: "78%" }}
-                    transition={{ duration: 1.1, delay: 0.3, ease: "easeOut" }}
-                    className="h-full rounded-full bg-colonial-progress"
-                  />
-                </div>
-                <p className="mt-2 text-[11px] text-luwi-muted">Avance sincronizado con RR. HH.</p>
-              </motion.div>
             </div>
           </div>
 

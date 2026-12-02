@@ -64,9 +64,9 @@ export const createEmpresa = async (req, res) => {
   try {
     const { nombre, sector, correo, password } = req.body;
 
-    if (!nombre || !correo || !password) {
+    if (!nombre || !correo) {
       return res.status(400).json({
-        message: "Nombre, correo y contraseña son obligatorios",
+        message: "Nombre y correo son obligatorios",
       });
     }
 
@@ -80,13 +80,12 @@ export const createEmpresa = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
-
+    // La contraseña ya no se pide (la empresa no inicia sesión); si llega, se guarda cifrada.
     const nuevaEmpresa = new Empresa({
       nombre,
       sector,
       correo,
-      password: hashedPassword,
+      ...(password ? { password: await bcrypt.hash(password, 10) } : {}),
     });
 
     await nuevaEmpresa.save();

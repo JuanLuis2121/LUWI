@@ -37,7 +37,7 @@ export default function ReporteImprimibleFicha({
         <div>
           <Logo size="sm" variant="dark" />
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-luwi-fawn-deep">
-            Reporte integral de formación y evaluación
+            Reporte del postulante
           </p>
         </div>
         <div className="text-right text-xs text-luwi-texto">
@@ -66,7 +66,7 @@ export default function ReporteImprimibleFicha({
       {/* 1. Evaluación previa y brechas */}
       <section className="mt-6">
         <h2 className="border-b border-luwi-linea pb-1.5 text-sm font-extrabold uppercase tracking-wider text-luwi-profundo">
-          1. Diagnóstico inicial (Evaluación previa)
+          1. Evaluación previa
         </h2>
         {!resultadoPrevio ? (
           <p className="mt-2 text-xs text-luwi-texto">
@@ -76,7 +76,7 @@ export default function ReporteImprimibleFicha({
           <div className="mt-3 space-y-3">
             <div className="flex flex-wrap gap-6 text-xs">
               <span>
-                Calificación global: <strong>{resultadoPrevio.calificacion ?? 0}%</strong>
+                Calificación: <strong>{Math.round(resultadoPrevio.calificacion ?? 0)}%</strong>
               </span>
               <span>
                 Fecha: <strong>{formatoFecha(resultadoPrevio.fecha)}</strong>
@@ -89,7 +89,7 @@ export default function ReporteImprimibleFicha({
 
             {resultadoPrevio.resumen && (
               <p className="rounded-lg border border-luwi-linea bg-luwi-panel p-3 text-xs leading-relaxed text-luwi-profundo">
-                <strong>Resumen del diagnóstico: </strong>
+                <strong>Resumen: </strong>
                 {resultadoPrevio.resumen}
               </p>
             )}
@@ -111,7 +111,7 @@ export default function ReporteImprimibleFicha({
                       <td className="px-3 py-2">
                         {r.correctas}/{r.total}
                       </td>
-                      <td className="px-3 py-2 font-bold">{r.porcentaje}%</td>
+                      <td className="px-3 py-2 font-bold">{Math.round(r.porcentaje ?? 0)}%</td>
                       <td className="px-3 py-2 font-bold">{r.nivel}</td>
                     </tr>
                   ))}
@@ -203,7 +203,7 @@ export default function ReporteImprimibleFicha({
                 <tr key={idx} className="border-b border-luwi-linea/70">
                   <td className="px-3 py-2 font-semibold">{r.evaluacion?.titulo ?? "Evaluación"}</td>
                   <td className="px-3 py-2">{r.curso?.titulo ?? "—"}</td>
-                  <td className="px-3 py-2 font-bold">{r.calificacion != null ? `${r.calificacion}%` : "—"}</td>
+                  <td className="px-3 py-2 font-bold">{r.calificacion != null ? `${Math.round(r.calificacion)}%` : "—"}</td>
                   <td className="px-3 py-2">{formatoFecha(r.fecha)}</td>
                   <td className="px-3 py-2 font-bold">{r.estado}</td>
                 </tr>
@@ -215,7 +215,7 @@ export default function ReporteImprimibleFicha({
 
       {/* Pie institucional / límite ético */}
       <footer className="mt-8 border-t border-luwi-linea pt-3 text-[10.5px] leading-relaxed text-luwi-muted">
-        LUWI · Learn · Upgrade · Work · Improve — Las evaluaciones y propuestas generadas con asistencia de Inteligencia Artificial son herramientas de apoyo para la formación; la decisión final de selección y contratación corresponde exclusivamente a la empresa.
+        LUWI — Las evaluaciones y propuestas son una herramienta de apoyo. La decisión final de selección corresponde a la empresa.
       </footer>
     </article>
   );

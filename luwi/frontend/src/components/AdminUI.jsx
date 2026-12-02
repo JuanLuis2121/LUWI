@@ -77,10 +77,8 @@ export function Bubble({ children }) {
 export function PageHeader({ icon: IconCmp, seccion, title, subtitle, stats = [], action }) {
   return (
     <header className="relative mb-6 overflow-hidden rounded-[26px] bg-colonial-banner p-6 text-white shadow-[0_22px_50px_-24px_rgba(15,20,76,0.55)] sm:p-7">
-      {/* Brillos atmosféricos Colonial Cobalt + Antique White */}
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 rounded-full bg-luwi-antique/25 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-luwi-tecno/30 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border-[26px] border-white/[0.06]" />
+      {/* Un solo brillo suave para dar profundidad al degradado */}
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-luwi-antique/20 blur-3xl" />
 
       <div className="relative flex flex-wrap items-start justify-between gap-5">
         <div className="flex min-w-0 items-start gap-4">
@@ -185,7 +183,6 @@ export function EmptyState({ icon: IconCmp, title, text, action }) {
     <div className="flex flex-col items-center px-6 py-14 text-center">
       <span className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-luwi-cristal to-white text-luwi-medio ring-1 ring-inset ring-luwi-linea">
         {IconCmp && <IconCmp className="h-7 w-7" />}
-        <span aria-hidden="true" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-luwi-tecno ring-4 ring-white" />
       </span>
       <p className="mt-4 text-sm font-semibold text-luwi-profundo">{title}</p>
       {text && <p className="mt-1 max-w-sm text-xs text-luwi-texto/80">{text}</p>}

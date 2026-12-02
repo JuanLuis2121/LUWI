@@ -88,7 +88,7 @@ export default function TarjetaRuta({ ruta, indice = 0, seleccionada, onSeleccio
           className="flex shrink-0 gap-1.5 transition duration-200 sm:translate-y-1 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100 sm:group-focus-within:translate-y-0 sm:group-focus-within:opacity-100"
           onClick={(e) => e.stopPropagation()}
         >
-          <ActionButton size="sm" to={`/dashboard/rutas/${ruta.id}`} aria-label="Ver roadmap" title="Ver roadmap">
+          <ActionButton size="sm" to={`/dashboard/rutas/${ruta.id}`} aria-label="Ver ruta" title="Ver ruta">
             <Icon name="eye" className="h-4 w-4" />
           </ActionButton>
           <ActionButton size="sm" variant="edit" to={`/dashboard/rutas/${ruta.id}/editar`} aria-label="Editar" title="Editar">
