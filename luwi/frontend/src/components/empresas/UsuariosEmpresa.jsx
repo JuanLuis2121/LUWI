@@ -159,10 +159,91 @@ function InvitarModal({ open, empresa, onClose, onInvitado }) {
   );
 }
 
+// Muestra el enlace nuevo de un usuario pendiente (Mejora 2).
+function EnlaceModal({ datos, empresa, onClose }) {
+  const toast = useToast();
+  const abierto = !!datos;
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(datos.enlaceActivacion);
+      toast({ variant: "success", title: "Enlace copiado", description: "Compártelo por un medio privado." });
+    } catch {
+      toast({ variant: "error", title: "No se pudo copiar", description: "Selecciona el enlace y cópialo a mano." });
+    }
+  }
+
+  const vence = formatoFecha(datos?.expiraEn);
+
+  return (
+    <ModalLuwi
+      open={abierto}
+      onClose={onClose}
+      icon={UsersIcon}
+      title="Enlace de activación"
+      subtitle={empresa?.nombre}
+      footer={
+        <ActionButton variant="primary" onClick={onClose}>
+          Listo
+        </ActionButton>
+      }
+    >
+      {datos && (
+        <div className="space-y-3 text-sm text-luwi-texto">
+          <p>
+            {datos.correoEnviado ? (
+              <>
+                Enviamos un enlace nuevo a <strong className="text-luwi-profundo">{datos.email}</strong>. También puedes copiarlo
+                aquí.
+              </>
+            ) : (
+              <>
+                No se pudo enviar el correo a <strong className="text-luwi-profundo">{datos.email}</strong>. Copia el enlace y hazlo
+                llegar por un medio privado.
+              </>
+            )}
+          </p>
+          <div className="flex items-center gap-2">
+            <input
+              readOnly
+              value={datos.enlaceActivacion}
+              className={inputCls(false)}
+              aria-label="Enlace de activación"
+              onFocus={(e) => e.target.select()}
+            />
+            <ActionButton variant="fawn" onClick={copiar}>
+              Copiar
+            </ActionButton>
+          </div>
+          <p className="text-xs">
+            El enlace anterior ya no funciona.{vence ? ` Este vence el ${vence}.` : ""}
+          </p>
+        </div>
+      )}
+    </ModalLuwi>
+  );
+}
+
 export default function UsuariosEmpresa({ empresa }) {
   const [usuarios, setUsuarios] = useState(null);
   const [error, setError] = useState("");
   const [invitando, setInvitando] = useState(false);
+  const [renovando, setRenovando] = useState(null);
+  const [enlaceNuevo, setEnlaceNuevo] = useState(null);
+  const toast = useToast();
+
+  async function nuevoEnlace(u) {
+    setRenovando(u.id);
+    try {
+      const res = await empresasService.reenviarInvitacion(empresa.id, u.id);
+      setEnlaceNuevo({ ...res, email: u.email });
+      cargar();
+    } catch (e) {
+      toast({ variant: "error", title: "No se pudo generar el enlace", description: e.message });
+    } finally {
+      setRenovando(null);
+    }
+  }
 
   const cargar = useCallback(async () => {
     setError("");
@@ -213,7 +294,7 @@ export default function UsuariosEmpresa({ empresa }) {
           {usuarios.map((u) => (
             <li key={u.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Bubble>{(u.nombre || u.email || "?").charAt(0).toUpperCase()}</Bubble>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-[11rem] flex-1">
                 <p className="truncate text-sm font-semibold text-luwi-profundo">
                   {u.nombre || <span className="italic text-luwi-texto">Sin nombre aún</span>}
                 </p>
@@ -223,12 +304,18 @@ export default function UsuariosEmpresa({ empresa }) {
                 {u.role === "RRHH" ? "Recursos Humanos" : u.role}
               </span>
               <EstadoCuenta usuario={u} />
+              {u.estadoCuenta === "PENDIENTE" && (
+                <ActionButton size="sm" onClick={() => nuevoEnlace(u)} disabled={renovando === u.id}>
+                  {renovando === u.id ? "Generando…" : "Enlace de activación"}
+                </ActionButton>
+              )}
             </li>
           ))}
         </ul>
       )}
 
       <InvitarModal open={invitando} empresa={empresa} onClose={() => setInvitando(false)} onInvitado={cargar} />
+      <EnlaceModal datos={enlaceNuevo} empresa={empresa} onClose={() => setEnlaceNuevo(null)} />
     </section>
   );
 }

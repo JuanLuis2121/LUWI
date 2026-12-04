@@ -80,6 +80,10 @@ export default function PipelinePage() {
             titulo: p.titulo,
             empresaId: p.empresaId ? String(p.empresaId) : null,
             empresaNombre: typeof p.empresa === "object" ? p.empresa?.nombre ?? "" : "",
+            // Mejora 5: competencias del puesto para marcar las habilidades del postulante
+            competencias: (p.competenciasInfo ?? [])
+              .filter((c) => c.estado !== "INACTIVA")
+              .map((c) => ({ _id: String(c._id), nombre: c.nombre })),
           }))
         )
       )
@@ -433,7 +437,14 @@ export default function PipelinePage() {
 
       {modal?.tipo === "asignar" && <AsignarRutaModal tarjeta={modal.tarjeta} onClose={() => setModal(null)} onAsignado={alAsignar} />}
 
-      <NuevoPostulanteModal open={modal?.tipo === "nuevo"} puestos={puestos} onClose={() => setModal(null)} onCreado={alCrearPostulante} />
+      <NuevoPostulanteModal
+        open={modal?.tipo === "nuevo"}
+        puestos={puestos}
+        esAdmin={user?.rol === "ADMIN"}
+        onPuestoCreado={(nuevo) => setPuestos((l) => [...l, nuevo].sort((a, b) => a.titulo.localeCompare(b.titulo, "es")))}
+        onClose={() => setModal(null)}
+        onCreado={alCrearPostulante}
+      />
 
       <ModalLuwi
         open={Boolean(aFinalizar)}

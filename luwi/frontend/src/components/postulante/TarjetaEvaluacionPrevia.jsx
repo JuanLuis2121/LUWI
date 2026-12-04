@@ -24,16 +24,32 @@ export default function TarjetaEvaluacionPrevia({ conCursos = false }) {
   const { estado, evaluacion, puesto, procesoSuspendido } = datos;
 
   if (estado === "COMPLETADA") {
-    if (conCursos) return null;
+    const resultado = datos.resultado;
+    // Con cursos asignados solo se muestra si RR. HH. habilitó la revisión (Mejora 3).
+    if (conCursos && !resultado?.revisionHabilitada) return null;
     return (
       <section className="flex flex-wrap items-center gap-4 rounded-[26px] border border-luwi-fawn/45 bg-luwi-antique/60 p-5 sm:p-6">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-colonial-fawn text-luwi-profundo">
           <CheckCircleIcon className="h-6 w-6" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-luwi-profundo">Enviaste tu evaluación previa</p>
-          <p className="text-sm text-luwi-texto">Recursos Humanos revisará tus resultados y te asignará tus cursos.</p>
+          <p className="font-semibold text-luwi-profundo">
+            Enviaste tu evaluación previa
+            {resultado ? ` · ${Math.round(resultado.calificacion)} %` : ""}
+          </p>
+          <p className="text-sm text-luwi-texto">
+            {resultado?.revisionHabilitada
+              ? "Recursos Humanos habilitó la revisión: ya puedes ver qué respondiste bien y qué no."
+              : "Recursos Humanos revisará tus resultados y te asignará tus cursos."}
+          </p>
         </div>
+        <Link
+          to="/evaluacion-previa"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-luwi-fawn/50 bg-white px-4 py-2.5 text-sm font-semibold text-luwi-profundo transition hover:border-luwi-fawn focus:outline-none focus-visible:ring-4 focus-visible:ring-luwi-fawn/40"
+        >
+          {resultado?.revisionHabilitada ? "Ver mis respuestas" : "Ver resultado"}
+          <ArrowRightIcon className="h-4 w-4" />
+        </Link>
       </section>
     );
   }

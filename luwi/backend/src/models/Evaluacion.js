@@ -196,6 +196,15 @@ const evaluacionSchema = new mongoose.Schema(
     },
     fechaHabilitacion: { type: Date },
     fechaCierre: { type: Date },
+    // PREVIA (Mejora 3): RR. HH. decide si el postulante puede ver cuáles respondió
+    // bien y cuáles mal. La calificación sí la ve siempre al enviar.
+    revisionHabilitada: { type: Boolean, default: false },
+    revisionHabilitadaPor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: false,
+    },
+    fechaRevisionHabilitada: { type: Date },
   },
   { timestamps: true }
 );

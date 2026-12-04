@@ -166,6 +166,7 @@ export async function verEvaluacionPrevia(req, res) {
               estado: intento.estado,
               fechaInicio: intento.fechaInicio,
               fechaFinalizacion: intento.fechaFinalizacion,
+              calificacion: intento.calificacion ?? null,
             }
           : null,
         resultado,
@@ -426,5 +427,46 @@ export async function cerrarEvaluacionPrevia(req, res) {
     return res.json({ message: "Evaluación cerrada.", data: await formatear(evaluacion) });
   } catch (error) {
     return responder(res, error, "No se pudo cerrar la evaluación.");
+  }
+}
+
+// PATCH /api/procesos-formacion/:procesoId/evaluacion-previa/revision  (Mejora 3)
+// body: { habilitada: boolean }
+// Permite (o retira) que el postulante vea qué preguntas respondió bien y cuáles mal.
+// Solo tiene sentido cuando el postulante ya envió la evaluación.
+export async function revisionEvaluacionPrevia(req, res) {
+  try {
+    const proceso = await procesoAutorizado(req);
+    const evaluacion = await ultimaEvaluacion(proceso._id);
+
+    if (!evaluacion) {
+      throw new ErrorFormacion(404, "Este proceso no tiene evaluación previa.", "SIN_EVALUACION");
+    }
+    if (typeof req.body?.habilitada !== "boolean") {
+      throw new ErrorFormacion(400, "Indica si la revisión queda habilitada (true o false).", "DATOS_INVALIDOS");
+    }
+
+    const intento = await intentoDe(evaluacion._id);
+    if (intento?.estado !== "FINALIZADO") {
+      throw new ErrorFormacion(
+        409,
+        "El postulante todavía no ha enviado la evaluación.",
+        "SIN_RESPUESTAS",
+      );
+    }
+
+    evaluacion.revisionHabilitada = req.body.habilitada;
+    evaluacion.revisionHabilitadaPor = req.body.habilitada ? req.user._id : undefined;
+    evaluacion.fechaRevisionHabilitada = req.body.habilitada ? new Date() : undefined;
+    await evaluacion.save();
+
+    return res.json({
+      message: req.body.habilitada
+        ? "El postulante ya puede ver sus respuestas correctas e incorrectas."
+        : "El postulante ya no puede ver el detalle de sus respuestas.",
+      data: { revisionHabilitada: evaluacion.revisionHabilitada },
+    });
+  } catch (error) {
+    return responder(res, error, "No se pudo actualizar la revisión de la evaluación.");
   }
 }

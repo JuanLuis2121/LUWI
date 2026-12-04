@@ -5,6 +5,7 @@ import { validateSchema } from "../middlewares/validate.middleware.js";
 import { enviarRespuestasValidator } from "../validators/evaluacion.validator.js";
 import {
   obtenerMiEvaluacionPrevia,
+  revisionMiEvaluacionPrevia,
   iniciarMiEvaluacionPrevia,
   enviarMiEvaluacionPrevia,
 } from "../controllers/miEvaluacionPrevia.controller.js";
@@ -29,6 +30,20 @@ router.use(requireAuth, permitir("miFormacion", "ver"));
  *       200: { description: "{ data: { estado, puesto, procesoSuspendido, evaluacion?, intento?, mensaje? } }" }
  */
 router.get("/", obtenerMiEvaluacionPrevia);
+
+/**
+ * @swagger
+ * /api/mi-formacion/evaluacion-previa/revision:
+ *   get:
+ *     summary: Ver las respuestas correctas e incorrectas de la evaluación previa
+ *     description: Solo disponible cuando RR. HH. habilita la revisión.
+ *     tags: [Mi formación]
+ *     security: [{ cookieAuth: [] }]
+ *     responses:
+ *       200: { description: "{ data: { titulo, resultado, preguntas[] } }" }
+ *       403: { description: "REVISION_NO_HABILITADA" }
+ */
+router.get("/revision", revisionMiEvaluacionPrevia);
 
 /**
  * @swagger
