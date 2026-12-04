@@ -10,6 +10,7 @@ import {
   avanceDeAsignacion,
   ultimaConsultaValida,
 } from "../services/formacion.service.js";
+import { segundosMinimos } from "../services/tiempoUnidad.service.js";
 
 const mismo = (a, b) => a != null && b != null && String(a) === String(b);
 
@@ -27,6 +28,8 @@ function unidadesParaPostulante(unidades, revisadas) {
       obligatoria: u.obligatoria !== false,
       orden: u.orden,
       revisada: revisadas.has(String(u._id)),
+      // Mejora 4: segundos que debe permanecer en la unidad antes de marcarla
+      segundosMinimos: segundosMinimos(u),
     }));
 }
 
@@ -164,6 +167,30 @@ export async function marcarRevisada(req, res) {
       throw new ErrorFormacion(403, "Pendiente de habilitación por Recursos Humanos.", "CURSO_BLOQUEADO");
     }
 
+    // Mejora 4: para marcar una unidad nueva, el postulante debe haberla tenido abierta
+    // el tiempo mínimo. La apertura se registra en UltimaConsulta al entrar a la unidad.
+    const yaRevisada = await ProgresoUnidad.exists({ asignacion: asignacion._id, unidad: ubicada.unidad._id });
+    if (!yaRevisada) {
+      const minimo = segundosMinimos(ubicada.unidad);
+      if (minimo > 0) {
+        const consulta = await UltimaConsulta.findOne({ asignacion: asignacion._id }).select("unidad fecha").lean();
+        const abiertaAqui = consulta && mismo(consulta.unidad, ubicada.unidad._id);
+        const transcurridos = abiertaAqui ? (Date.now() - new Date(consulta.fecha).getTime()) / 1000 : 0;
+        // 2 s de tolerancia por la diferencia entre el reloj del navegador y el del servidor
+        if (transcurridos + 2 < minimo) {
+          const restantes = Math.ceil(minimo - transcurridos);
+          throw new ErrorFormacion(
+            409,
+            abiertaAqui
+              ? `Revisa el contenido con calma: podrás marcar esta unidad en ${restantes} segundos.`
+              : "Abre la unidad y revisa su contenido antes de marcarla.",
+            "CONTENIDO_SIN_VER",
+            { segundosRestantes: restantes, segundosMinimos: minimo },
+          );
+        }
+      }
+    }
+
     // upsert + $setOnInsert: si ya existía, no cambia nada (ni la fecha de la primera revisión).
     const r = await ProgresoUnidad.updateOne(
       { asignacion: asignacion._id, unidad: ubicada.unidad._id },
@@ -194,7 +221,7 @@ export async function marcarRevisada(req, res) {
   } catch (error) {
     if (error?.code === 11000) {
       // Dos solicitudes a la vez: la otra ya la registró. Se responde el avance igual.
-      return res.status(409).json({ message: "La unidad ya estaba revisada. Vuelve a cargar tu avance." });
+      return res.status(409).json({ message: "La unidad ya estaba revisada. Vuelve a cargar tu avance.", codigo: "YA_REVISADA" });
     }
     return responderError(res, error, "No pudimos guardar tu avance. Inténtalo nuevamente.");
   }

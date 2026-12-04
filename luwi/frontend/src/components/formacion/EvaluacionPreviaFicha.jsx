@@ -14,6 +14,7 @@ import {
   generarEvaluacionPrevia,
   getEvaluacionPrevia,
   habilitarEvaluacionPrevia,
+  revisionEvaluacionPrevia,
 } from "../../services/evaluacionPreviaService";
 
 function SparkIcon({ className = "h-5 w-5" }) {
@@ -265,6 +266,7 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
   const [eliminando, setEliminando] = useState(false);
   const [confirmarCerrar, setConfirmarCerrar] = useState(false);
   const [verPreguntasHabilitadas, setVerPreguntasHabilitadas] = useState(false);
+  const [cambiandoRevision, setCambiandoRevision] = useState(false);
 
   const onDatosRef = useRef(onDatos);
   useEffect(() => {
@@ -322,6 +324,21 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
     }
     return [...mapa.values()];
   }, [preguntas]);
+
+  // Mejora 3: RR. HH. decide si el postulante ve sus respuestas correctas e incorrectas.
+  async function manejarRevision() {
+    const nuevo = !evaluacion?.revisionHabilitada;
+    setCambiandoRevision(true);
+    try {
+      const res = await revisionEvaluacionPrevia(procesoId, nuevo);
+      setDatos((d) => (d ? { ...d, evaluacion: { ...d.evaluacion, revisionHabilitada: nuevo } } : d));
+      toast({ variant: "success", title: nuevo ? "Revisión habilitada" : "Revisión retirada", description: res.message });
+    } catch (err) {
+      toast({ variant: "error", title: "No se pudo actualizar", description: err.message });
+    } finally {
+      setCambiandoRevision(false);
+    }
+  }
 
   async function manejarGenerar(regenerar = false) {
     setGenerando(true);
@@ -753,6 +770,35 @@ export default function EvaluacionPreviaFicha({ procesoId, procesoActivo = true,
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-luwi-texto">Fecha de envío</p>
                 <p className="mt-1 text-lg font-extrabold text-luwi-profundo">{formatoFecha(resultado?.fecha)}</p>
               </div>
+            </div>
+
+            {/* Mejora 3: el postulante ve su calificación; el detalle depende de RR. HH. */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-luwi-linea bg-white p-4">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-luwi-profundo">Revisión de respuestas</p>
+                <p className="text-xs text-luwi-texto">
+                  {evaluacion?.revisionHabilitada
+                    ? "El postulante puede ver cuáles respondió bien y cuáles mal."
+                    : "El postulante solo ve su calificación. Habilítala si quieres que vea el detalle de sus respuestas."}
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={!!evaluacion?.revisionHabilitada}
+                aria-label="Permitir que el postulante vea sus respuestas"
+                disabled={cambiandoRevision}
+                onClick={manejarRevision}
+                className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition focus:outline-none focus-visible:ring-4 focus-visible:ring-luwi-tecno/25 disabled:opacity-50 ${
+                  evaluacion?.revisionHabilitada ? "bg-luwi-medio" : "bg-luwi-linea"
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 rounded-full bg-white shadow transition ${
+                    evaluacion?.revisionHabilitada ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </button>
             </div>
 
             {/* FE-9: radar, tabla por nivel y resumen de la IA */}

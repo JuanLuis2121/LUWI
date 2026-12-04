@@ -71,6 +71,24 @@ const intentoBreve = (i) => ({
   fechaFinalizacion: i.fechaFinalizacion ?? null,
 });
 
+// Calificación que ve el postulante al terminar (Mejora 3).
+// El detalle por pregunta solo se muestra si RR. HH. habilita la revisión.
+const resultadoParaPostulante = (intento, ev) => {
+  const respuestas = intento.respuestas ?? [];
+  const correctas = respuestas.filter((r) => r.esCorrecta).length;
+  return {
+    calificacion: intento.calificacion ?? 0,
+    correctas,
+    total: respuestas.length,
+    porCompetencia: (intento.resultadoPorCompetencia ?? []).map((c) => ({
+      nombre: c.nombre,
+      porcentaje: c.porcentaje,
+      nivel: c.nivel,
+    })),
+    revisionHabilitada: Boolean(ev?.revisionHabilitada),
+  };
+};
+
 // Contexto común: postulante con proceso vigente.
 async function contexto(req) {
   const ctx = await contextoPostulante(req);
@@ -128,6 +146,7 @@ export async function obtenerMiEvaluacionPrevia(req, res) {
           estado: "COMPLETADA",
           evaluacion: resumen,
           intento: intentoBreve(intento),
+          resultado: resultadoParaPostulante(intento, ev),
           mensaje: "Ya enviaste tu evaluación. Recursos Humanos revisará tus resultados.",
         },
       });
@@ -322,9 +341,58 @@ export async function enviarMiEvaluacionPrevia(req, res) {
       data: {
         intento: intentoBreve(intento),
         totalRespondidas: calificadas.length,
+        resultado: resultadoParaPostulante(intento, ev),
       },
     });
   } catch (error) {
     return responder(res, error, "No se pudieron guardar tus respuestas. Inténtalo nuevamente.");
+  }
+}
+
+// GET /api/mi-formacion/evaluacion-previa/revision  (Mejora 3)
+// Detalle de cada pregunta: lo que respondió, la respuesta correcta y si acertó.
+// Solo disponible cuando RR. HH. habilitó la revisión.
+export async function revisionMiEvaluacionPrevia(req, res) {
+  try {
+    const ctx = await contexto(req);
+    const ev = await evaluacionDelProceso(ctx.proceso._id);
+    if (!ev) throw new ErrorFormacion(404, "No tienes una evaluación previa.", "SIN_EVALUACION");
+
+    const intento = await intentoDe(ev._id, ctx.candidatoId);
+    if (intento?.estado !== "FINALIZADO") {
+      throw new ErrorFormacion(409, "Todavía no has enviado tu evaluación.", "SIN_RESPUESTAS");
+    }
+    if (!ev.revisionHabilitada) {
+      throw new ErrorFormacion(
+        403,
+        "Recursos Humanos todavía no ha habilitado la revisión de tus respuestas.",
+        "REVISION_NO_HABILITADA",
+      );
+    }
+
+    await ev.populate("preguntas.competencia", "nombre");
+    const dadas = new Map((intento.respuestas ?? []).map((r) => [String(r.pregunta), r]));
+    const preguntas = preguntasVigentes(ev).map((p) => {
+      const r = dadas.get(String(p._id));
+      return {
+        _id: p._id,
+        pregunta: p.pregunta,
+        competencia: p.competencia?.nombre ?? "",
+        opciones: p.opciones,
+        tuRespuesta: r?.respuesta ?? null,
+        respuestaCorrecta: p.respuestaCorrecta,
+        esCorrecta: Boolean(r?.esCorrecta),
+      };
+    });
+
+    return res.json({
+      data: {
+        titulo: ev.titulo,
+        resultado: resultadoParaPostulante(intento, ev),
+        preguntas,
+      },
+    });
+  } catch (error) {
+    return responder(res, error, "No se pudo consultar la revisión de tu evaluación.");
   }
 }

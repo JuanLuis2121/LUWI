@@ -68,6 +68,16 @@ export const empresasService = {
 
   // INVITAR A UN USUARIO DE RR. HH.
   // Devuelve { message, correoEnviado, enlaceActivacion? } (el enlace llega si el correo falló).
+  // NUEVO ENLACE DE ACTIVACIÓN PARA UN USUARIO PENDIENTE (Mejora 2).
+  // Invalida el enlace anterior. Devuelve { enlaceActivacion, expiraEn, correoEnviado, message }.
+  reenviarInvitacion: async (id, usuarioId) => {
+    const res = await request(`/empresas/${id}/usuarios/${usuarioId}/reenviar-invitacion`, {
+      method: "POST",
+      fallback: "No se pudo generar un enlace nuevo",
+    });
+    return { ...(unwrap(res) ?? {}), message: res?.message };
+  },
+
   invitarRRHH: (id, correo) =>
     request(`/empresas/${id}/invitaciones/rrhh`, {
       method: "POST",
