@@ -2,12 +2,31 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Icon from "../../components/Icon";
 import { ActionButton } from "../../components/AdminUI";
-import { ErrorBanner, FieldError, Label, inputCls } from "../../components/FormControls";
+import {
+  ErrorBanner,
+  FieldError,
+  Label,
+  inputCls,
+} from "../../components/FormControls";
 import { EstadoCursoBadge } from "../../components/cursos/EstadoCurso";
-import { NIVELES, crearCurso, actualizarCurso, getCurso } from "../../services/cursosService";
-import { CATEGORIAS_COMPETENCIA, getCompetencias } from "../../services/competenciasService";
+import {
+  NIVELES,
+  crearCurso,
+  actualizarCurso,
+  getCurso,
+} from "../../services/cursosService";
+import {
+  CATEGORIAS_COMPETENCIA,
+  getCompetencias,
+} from "../../services/competenciasService";
 
-const VACIO = { titulo: "", descripcion: "", nivel: "", duracionHoras: "", competencias: [] };
+const VACIO = {
+  titulo: "",
+  descripcion: "",
+  nivel: "",
+  duracionHoras: "",
+  competencias: [],
+};
 
 // Mismas reglas que cursoValidator del backend, para avisar antes de enviar.
 function validar(form) {
@@ -16,13 +35,20 @@ function validar(form) {
   const descripcion = form.descripcion.trim();
   const horas = Number(form.duracionHoras);
 
-  if (titulo.length < 3 || titulo.length > 120) e.titulo = "El título debe tener entre 3 y 120 caracteres.";
+  if (titulo.length < 3 || titulo.length > 120)
+    e.titulo = "El título debe tener entre 3 y 120 caracteres.";
   if (descripcion.length < 10 || descripcion.length > 2000)
     e.descripcion = "La descripción debe tener entre 10 y 2000 caracteres.";
   if (!NIVELES.includes(form.nivel)) e.nivel = "Selecciona el nivel del curso.";
-  if (form.duracionHoras === "" || !Number.isFinite(horas) || horas < 0.5 || horas > 500)
+  if (
+    form.duracionHoras === "" ||
+    !Number.isFinite(horas) ||
+    horas < 0.5 ||
+    horas > 500
+  )
     e.duracionHoras = "La duración debe estar entre 0.5 y 500 horas.";
-  if (form.competencias.length === 0) e.competencias = "Selecciona al menos una competencia.";
+  if (form.competencias.length === 0)
+    e.competencias = "Selecciona al menos una competencia.";
   return e;
 }
 
@@ -44,13 +70,18 @@ export default function CursoFormPage({ mode }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCompetencias(), editando ? getCurso(id) : Promise.resolve(null)])
+    Promise.all([
+      getCompetencias(),
+      editando ? getCurso(id) : Promise.resolve(null),
+    ])
       .then(([comps, c]) => {
         if (!active) return;
         setCatalogo(comps);
         if (c) {
           const guardadas = (c.competencias ?? []).map(String);
-          const activas = guardadas.filter((cid) => comps.some((x) => x._id === cid));
+          const activas = guardadas.filter((cid) =>
+            comps.some((x) => x._id === cid),
+          );
           setInactivas(guardadas.length - activas.length);
           setCurso(c);
           setForm({
@@ -73,7 +104,8 @@ export default function CursoFormPage({ mode }) {
   const errors = submitted ? validar(form) : {};
   const errorCount = Object.keys(errors).length;
 
-  const cambiar = (campo) => (e) => setForm((f) => ({ ...f, [campo]: e.target.value }));
+  const cambiar = (campo) => (e) =>
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
 
   const alternarCompetencia = (cid) =>
     setForm((f) => ({
@@ -105,11 +137,16 @@ export default function CursoFormPage({ mode }) {
     try {
       if (editando) {
         await actualizarCurso(id, payload);
-        navigate("/dashboard/cursos", { state: { message: "Curso actualizado correctamente." } });
+        navigate("/dashboard/cursos", {
+          state: { message: "Curso actualizado correctamente." },
+        });
       } else {
         const nuevo = await crearCurso(payload);
         navigate(`/dashboard/cursos/${nuevo._id}/unidades`, {
-          state: { message: "Curso creado como borrador. Agrega al menos una unidad para poder publicarlo." },
+          state: {
+            message:
+              "Curso creado como borrador. Agrega al menos una unidad para poder publicarlo.",
+          },
         });
       }
     } catch (e) {
@@ -120,7 +157,10 @@ export default function CursoFormPage({ mode }) {
 
   // Catálogo agrupado por categoría
   const grupos = Object.entries(CATEGORIAS_COMPETENCIA)
-    .map(([cat, label]) => ({ label, items: catalogo.filter((c) => (c.categoria ?? "OTRA") === cat) }))
+    .map(([cat, label]) => ({
+      label,
+      items: catalogo.filter((c) => (c.categoria ?? "OTRA") === cat),
+    }))
     .filter((g) => g.items.length > 0);
 
   return (
@@ -134,12 +174,16 @@ export default function CursoFormPage({ mode }) {
       </Link>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-4xl font-extrabold text-admin-ink">{editando ? "Editar curso" : "Nuevo curso"}</h1>
+        <h1 className="text-4xl font-extrabold text-admin-ink">
+          {editando ? "Editar curso" : "Nuevo curso"}
+        </h1>
         {curso && <EstadoCursoBadge estado={curso.estado} />}
       </div>
       {!soloLectura && (
         <p className="mt-1 text-sm text-admin-muted">
-          Los campos marcados con <span className="font-bold text-admin-danger">*</span> son obligatorios.
+          Los campos marcados con{" "}
+          <span className="font-bold text-admin-danger">*</span> son
+          obligatorios.
           {!editando && " El curso se crea como borrador."}
         </p>
       )}
@@ -153,7 +197,9 @@ export default function CursoFormPage({ mode }) {
               : "")}
         </ErrorBanner>
         {soloLectura && (
-          <ErrorBanner>Este curso es global o de otra empresa: solo puedes consultarlo.</ErrorBanner>
+          <ErrorBanner>
+            Este curso es global o de otra empresa: solo puedes consultarlo.
+          </ErrorBanner>
         )}
       </div>
 
@@ -167,7 +213,9 @@ export default function CursoFormPage({ mode }) {
         >
           <fieldset disabled={soloLectura || saving} className="space-y-5">
             <div>
-              <Label htmlFor="titulo" required>Título</Label>
+              <Label htmlFor="titulo" required>
+                Título
+              </Label>
               <input
                 id="titulo"
                 value={form.titulo}
@@ -180,7 +228,9 @@ export default function CursoFormPage({ mode }) {
             </div>
 
             <div>
-              <Label htmlFor="descripcion" required>Descripción</Label>
+              <Label htmlFor="descripcion" required>
+                Descripción
+              </Label>
               <textarea
                 id="descripcion"
                 rows={4}
@@ -195,8 +245,15 @@ export default function CursoFormPage({ mode }) {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <Label htmlFor="nivel" required>Nivel</Label>
-                <select id="nivel" value={form.nivel} onChange={cambiar("nivel")} className={inputCls(errors.nivel)}>
+                <Label htmlFor="nivel" required>
+                  Nivel
+                </Label>
+                <select
+                  id="nivel"
+                  value={form.nivel}
+                  onChange={cambiar("nivel")}
+                  className={inputCls(errors.nivel)}
+                >
                   <option value="">Selecciona un nivel</option>
                   {NIVELES.map((n) => (
                     <option key={n} value={n}>
@@ -207,7 +264,9 @@ export default function CursoFormPage({ mode }) {
                 <FieldError>{errors.nivel}</FieldError>
               </div>
               <div>
-                <Label htmlFor="duracionHoras" required>Duración en horas</Label>
+                <Label htmlFor="duracionHoras" required>
+                  Duración en horas
+                </Label>
                 <input
                   id="duracionHoras"
                   type="number"
@@ -235,19 +294,23 @@ export default function CursoFormPage({ mode }) {
               ) : (
                 <div
                   className={`space-y-4 rounded-2xl border-2 bg-admin-bg p-4 ${
-                    errors.competencias ? "border-admin-danger" : "border-admin-line"
+                    errors.competencias
+                      ? "border-admin-danger"
+                      : "border-admin-line"
                   }`}
                 >
                   {grupos.map((g) => (
                     <div key={g.label}>
-                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-admin-muted">{g.label}</p>
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-admin-muted">
+                        {g.label}
+                      </p>
                       <div className="flex flex-wrap gap-2">
                         {g.items.map((c) => {
                           const marcada = form.competencias.includes(c._id);
                           return (
                             <label
                               key={c._id}
-                              className={`flex cursor-pointer items-center gap-2 rounded-full border-2 px-3 py-1.5 text-sm transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-admin-blue/20 ${
+                              className={`flex cursor-pointer items-center gap-2 rounded-full border-2 px-3 py-1.5 text-sm transition has-focus-visible:ring-4 has-focus-visible:ring-admin-blue/20 ${
                                 marcada
                                   ? "border-admin-blue bg-admin-soft font-semibold text-admin-ink"
                                   : "border-admin-line bg-white text-admin-ink hover:border-admin-blue/50"
@@ -284,7 +347,11 @@ export default function CursoFormPage({ mode }) {
             {!soloLectura && (
               <ActionButton variant="primary" type="submit" disabled={saving}>
                 <Icon name="check" className="h-4 w-4" />
-                {saving ? "Guardando..." : editando ? "Guardar cambios" : "Guardar curso"}
+                {saving
+                  ? "Guardando..."
+                  : editando
+                    ? "Guardar cambios"
+                    : "Guardar curso"}
               </ActionButton>
             )}
           </div>

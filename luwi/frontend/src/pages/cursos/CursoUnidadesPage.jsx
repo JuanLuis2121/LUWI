@@ -3,8 +3,18 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import Icon from "../../components/Icon";
 import ConfirmModal from "../../components/ConfirmModal";
 import { ActionButton, Badge } from "../../components/AdminUI";
-import { ErrorBanner, FieldError, Label, SuccessBanner, inputCls } from "../../components/FormControls";
-import { EstadoCursoBadge, TIPOS_UNIDAD_LABEL, formatoHoras } from "../../components/cursos/EstadoCurso";
+import {
+  ErrorBanner,
+  FieldError,
+  Label,
+  SuccessBanner,
+  inputCls,
+} from "../../components/FormControls";
+import {
+  EstadoCursoBadge,
+  TIPOS_UNIDAD_LABEL,
+  formatoHoras,
+} from "../../components/cursos/EstadoCurso";
 import {
   getCurso,
   crearUnidad,
@@ -30,7 +40,8 @@ const esUrl = (v) => {
 function validarUnidad(u) {
   const e = {};
   const titulo = u.titulo.trim();
-  if (titulo.length < 3 || titulo.length > 150) e.titulo = "El título debe tener entre 3 y 150 caracteres.";
+  if (titulo.length < 3 || titulo.length > 150)
+    e.titulo = "El título debe tener entre 3 y 150 caracteres.";
   if (u.tipo === "TEXTO" && u.contenido.trim().length < 10)
     e.contenido = "El texto de la unidad debe tener al menos 10 caracteres.";
   if (u.tipo !== "TEXTO" && !esUrl(u.recursoUrl.trim()))
@@ -38,9 +49,22 @@ function validarUnidad(u) {
   return e;
 }
 
-const unidadVacia = () => ({ titulo: "", tipo: "TEXTO", contenido: "", recursoUrl: "", obligatoria: true });
+const unidadVacia = () => ({
+  titulo: "",
+  tipo: "TEXTO",
+  contenido: "",
+  recursoUrl: "",
+  obligatoria: true,
+});
 
-function EditorUnidad({ inicial, numero, guardando, error, onGuardar, onCancelar }) {
+function EditorUnidad({
+  inicial,
+  numero,
+  guardando,
+  error,
+  onGuardar,
+  onCancelar,
+}) {
   const [u, setU] = useState(inicial);
   const [enviado, setEnviado] = useState(false);
   const errores = enviado ? validarUnidad(u) : {};
@@ -73,7 +97,9 @@ function EditorUnidad({ inicial, numero, guardando, error, onGuardar, onCancelar
 
       <fieldset disabled={guardando} className="space-y-4">
         <div>
-          <Label htmlFor={`${prefijo}-titulo`} required>Título</Label>
+          <Label htmlFor={`${prefijo}-titulo`} required>
+            Título
+          </Label>
           <input
             id={`${prefijo}-titulo`}
             value={u.titulo}
@@ -86,12 +112,18 @@ function EditorUnidad({ inicial, numero, guardando, error, onGuardar, onCancelar
         </div>
 
         <div>
-          <p className="mb-1.5 text-xs font-bold text-admin-ink">Tipo de contenido</p>
-          <div role="radiogroup" aria-label="Tipo de contenido" className="grid grid-cols-3 gap-2 sm:inline-grid">
+          <p className="mb-1.5 text-xs font-bold text-admin-ink">
+            Tipo de contenido
+          </p>
+          <div
+            role="radiogroup"
+            aria-label="Tipo de contenido"
+            className="grid grid-cols-3 gap-2 sm:inline-grid"
+          >
             {TIPOS.map((t) => (
               <label
                 key={t}
-                className={`flex cursor-pointer items-center justify-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-admin-blue/20 ${
+                className={`flex cursor-pointer items-center justify-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition has-focus-visible:ring-4 has-focus-visible:ring-admin-blue/20 ${
                   u.tipo === t
                     ? "border-admin-blue bg-admin-soft text-admin-ink"
                     : "border-admin-line bg-admin-bg text-admin-muted hover:border-admin-blue/50"
@@ -113,7 +145,9 @@ function EditorUnidad({ inicial, numero, guardando, error, onGuardar, onCancelar
 
         {u.tipo === "TEXTO" ? (
           <div>
-            <Label htmlFor={`${prefijo}-contenido`} required>Texto</Label>
+            <Label htmlFor={`${prefijo}-contenido`} required>
+              Texto
+            </Label>
             <textarea
               id={`${prefijo}-contenido`}
               rows={6}
@@ -152,7 +186,9 @@ function EditorUnidad({ inicial, numero, guardando, error, onGuardar, onCancelar
             className="h-4 w-4 accent-admin-blue"
           />
           Unidad obligatoria
-          <span className="text-xs text-admin-muted">(solo las obligatorias cuentan para el avance)</span>
+          <span className="text-xs text-admin-muted">
+            (solo las obligatorias cuentan para el avance)
+          </span>
         </label>
       </fieldset>
 
@@ -249,7 +285,11 @@ export default function CursoUnidadesPage() {
 
   async function retirar() {
     const u = aRetirar;
-    await ejecutar(u._id, () => retirarUnidad(id, u._id), `Se retiró la unidad "${u.titulo}".`);
+    await ejecutar(
+      u._id,
+      () => retirarUnidad(id, u._id),
+      `Se retiró la unidad "${u.titulo}".`,
+    );
     setARetirar(null);
   }
 
@@ -258,10 +298,15 @@ export default function CursoUnidadesPage() {
     setError("");
     setNotice("");
     try {
-      const actualizado = accion === "publicar" ? await publicarCurso(id) : await desactivarCurso(id);
+      const actualizado =
+        accion === "publicar"
+          ? await publicarCurso(id)
+          : await desactivarCurso(id);
       setCurso((c) => ({ ...c, ...actualizado }));
       setUnidades(actualizado.unidades ?? unidades);
-      setNotice(accion === "publicar" ? "Curso publicado." : "Curso desactivado.");
+      setNotice(
+        accion === "publicar" ? "Curso publicado." : "Curso desactivado.",
+      );
     } catch (e) {
       setError(e.message);
     } finally {
@@ -274,8 +319,15 @@ export default function CursoUnidadesPage() {
     setEditorError("");
     setEditor(
       u
-        ? { _id: u._id, titulo: u.titulo, tipo: u.tipo, contenido: u.contenido ?? "", recursoUrl: u.recursoUrl ?? "", obligatoria: u.obligatoria !== false }
-        : unidadVacia()
+        ? {
+            _id: u._id,
+            titulo: u.titulo,
+            tipo: u.tipo,
+            contenido: u.contenido ?? "",
+            recursoUrl: u.recursoUrl ?? "",
+            obligatoria: u.obligatoria !== false,
+          }
+        : unidadVacia(),
     );
   };
 
@@ -301,9 +353,13 @@ export default function CursoUnidadesPage() {
         <>
           <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-admin-blue">Unidades del curso</p>
+              <p className="text-sm font-semibold text-admin-blue">
+                Unidades del curso
+              </p>
               <div className="mt-1 flex flex-wrap items-center gap-3">
-                <h1 className="break-words text-3xl font-extrabold text-admin-ink sm:text-4xl">{curso.titulo}</h1>
+                <h1 className="wrap-break-word text-3xl font-extrabold text-admin-ink sm:text-4xl">
+                  {curso.titulo}
+                </h1>
                 <EstadoCursoBadge estado={curso.estado} />
               </div>
               <p className="mt-1 text-sm text-admin-muted">
@@ -330,7 +386,11 @@ export default function CursoUnidadesPage() {
                     variant="primary"
                     disabled={ocupado === "curso"}
                     onClick={() => cambiarEstado("publicar")}
-                    aria-label={ocupado === "curso" ? "Publicando curso" : "Publicar curso"}
+                    aria-label={
+                      ocupado === "curso"
+                        ? "Publicando curso"
+                        : "Publicar curso"
+                    }
                     title="Publicar curso"
                   >
                     <Icon name="send" className="h-4 w-4" />
@@ -356,13 +416,18 @@ export default function CursoUnidadesPage() {
             <ErrorBanner>{error}</ErrorBanner>
             <SuccessBanner>{notice}</SuccessBanner>
             {!editable && (
-              <ErrorBanner>Este curso es global o de otra empresa: solo puedes consultar sus unidades.</ErrorBanner>
+              <ErrorBanner>
+                Este curso es global o de otra empresa: solo puedes consultar
+                sus unidades.
+              </ErrorBanner>
             )}
-            {editable && curso.estado === "BORRADOR" && unidades.length === 0 && (
-              <p className="rounded-2xl bg-admin-soft/60 px-5 py-3 text-sm text-admin-ink">
-                Para publicar el curso necesitas al menos una unidad válida.
-              </p>
-            )}
+            {editable &&
+              curso.estado === "BORRADOR" &&
+              unidades.length === 0 && (
+                <p className="rounded-2xl bg-admin-soft/60 px-5 py-3 text-sm text-admin-ink">
+                  Para publicar el curso necesitas al menos una unidad válida.
+                </p>
+              )}
           </div>
 
           <ol className="mt-5 space-y-3">
@@ -393,14 +458,18 @@ export default function CursoUnidadesPage() {
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="break-words font-semibold text-admin-ink">{u.titulo}</p>
+                    <p className="wrap-break-word font-semibold text-admin-ink">
+                      {u.titulo}
+                    </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <Badge>{TIPOS_UNIDAD_LABEL[u.tipo] ?? u.tipo}</Badge>
-                      <span className={`text-xs font-semibold ${u.obligatoria !== false ? "text-admin-blue" : "text-admin-muted"}`}>
+                      <span
+                        className={`text-xs font-semibold ${u.obligatoria !== false ? "text-admin-blue" : "text-admin-muted"}`}
+                      >
                         {u.obligatoria !== false ? "Obligatoria" : "Opcional"}
                       </span>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 break-all text-xs text-admin-muted sm:break-words">
+                    <p className="mt-1.5 line-clamp-2 break-all text-xs text-admin-muted sm:wrap-break-word">
                       {u.tipo === "TEXTO" ? u.contenido : u.recursoUrl}
                     </p>
                   </div>
@@ -419,7 +488,9 @@ export default function CursoUnidadesPage() {
                       <ActionButton
                         size="sm"
                         disabled={i === 0 || !!ocupado}
-                        onClick={() => ejecutar(u._id, () => moverUnidad(id, u._id, "subir"))}
+                        onClick={() =>
+                          ejecutar(u._id, () => moverUnidad(id, u._id, "subir"))
+                        }
                         aria-label={`Subir la unidad ${u.titulo}`}
                         title="Subir"
                       >
@@ -428,7 +499,9 @@ export default function CursoUnidadesPage() {
                       <ActionButton
                         size="sm"
                         disabled={i === unidades.length - 1 || !!ocupado}
-                        onClick={() => ejecutar(u._id, () => moverUnidad(id, u._id, "bajar"))}
+                        onClick={() =>
+                          ejecutar(u._id, () => moverUnidad(id, u._id, "bajar"))
+                        }
                         aria-label={`Bajar la unidad ${u.titulo}`}
                         title="Bajar"
                       >
@@ -447,7 +520,7 @@ export default function CursoUnidadesPage() {
                     </div>
                   )}
                 </li>
-              )
+              ),
             )}
 
             {editor && !editor._id && (
@@ -466,13 +539,18 @@ export default function CursoUnidadesPage() {
 
           {editable && !editor && (
             <div className="mt-4">
-              <ActionButton variant="primary" disabled={inactivo || !!ocupado} onClick={() => abrirEditor(null)}>
+              <ActionButton
+                variant="primary"
+                disabled={inactivo || !!ocupado}
+                onClick={() => abrirEditor(null)}
+              >
                 <Icon name="plus" className="h-4 w-4" />
                 Agregar unidad
               </ActionButton>
               {inactivo && (
                 <p className="mt-2 text-xs text-admin-muted">
-                  Un curso desactivado no admite unidades nuevas. Publícalo de nuevo para agregarlas.
+                  Un curso desactivado no admite unidades nuevas. Publícalo de
+                  nuevo para agregarlas.
                 </p>
               )}
             </div>

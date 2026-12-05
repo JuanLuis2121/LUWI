@@ -3,7 +3,16 @@ import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "../../components/Icon";
 import ConfirmModal from "../../components/ConfirmModal";
 import {
-  ActionButton, Badge, Bubble, PageHeader, TableCard, SearchBox, CountPill, TableSkeleton, EmptyState, thCls,
+  ActionButton,
+  Badge,
+  Bubble,
+  PageHeader,
+  TableCard,
+  SearchBox,
+  CountPill,
+  TableSkeleton,
+  EmptyState,
+  thCls,
 } from "../../components/AdminUI";
 import { RouteIcon, ClockIcon } from "../../components/dashboard/icons";
 import MapaRutas from "../../components/rutas/MapaRutas";
@@ -13,7 +22,9 @@ import Checkbox from "../../components/ui/Checkbox";
 import FilterMenu, { FilterChips } from "../../components/ui/FilterMenu";
 import BulkBar from "../../components/ui/BulkBar";
 import Drawer from "../../components/ui/Drawer";
-import ViewSwitcher, { useVistaGuardada } from "../../components/ui/ViewSwitcher";
+import ViewSwitcher, {
+  useVistaGuardada,
+} from "../../components/ui/ViewSwitcher";
 import { DownloadIcon, TrashIcon, ExpandIcon } from "../../components/ui/icons";
 import { useToast } from "../../components/ui/toast";
 import useAtajosListado from "../../hooks/useAtajosListado";
@@ -31,25 +42,43 @@ const COLUMNAS_CSV = [
   { label: "Empresa", value: (r) => r.empresaNombre },
   { label: "Cursos", value: (r) => r.cursos.length },
   { label: "Horas", value: (r) => r.duracionTotalHoras },
-  { label: "Orden de cursos", value: (r) => r.cursos.map((c) => c.titulo).join(" → ") },
+  {
+    label: "Orden de cursos",
+    value: (r) => r.cursos.map((c) => c.titulo).join(" → "),
+  },
 ];
 
 // ---------- Piezas visuales ----------
 
 /** Mini roadmap: un punto por curso, coloreado por nivel y unido por una línea. */
 function MiniRoadmap({ cursos, max = 10 }) {
-  if (!cursos.length) return <span className="text-xs font-medium text-amber-600">Sin cursos</span>;
+  if (!cursos.length)
+    return (
+      <span className="text-xs font-medium text-amber-600">Sin cursos</span>
+    );
   const visibles = cursos.slice(0, max);
   const resto = cursos.length - visibles.length;
   return (
-    <div className="flex items-center" aria-label={`${cursos.length} cursos: ${cursos.map((c) => c.titulo).join(", ")}`}>
+    <div
+      className="flex items-center"
+      aria-label={`${cursos.length} cursos: ${cursos.map((c) => c.titulo).join(", ")}`}
+    >
       {visibles.map((c, i) => (
         <span key={c.id} className="flex items-center">
-          {i > 0 && <span aria-hidden="true" className="h-0.5 w-3 bg-luwi-linea" />}
-          <span title={`${i + 1}. ${c.titulo} (${nivelDe(c).label})`} className={`h-3 w-3 rounded-full ring-2 ring-white ${nivelDe(c).punto}`} />
+          {i > 0 && (
+            <span aria-hidden="true" className="h-0.5 w-3 bg-luwi-linea" />
+          )}
+          <span
+            title={`${i + 1}. ${c.titulo} (${nivelDe(c).label})`}
+            className={`h-3 w-3 rounded-full ring-2 ring-white ${nivelDe(c).punto}`}
+          />
         </span>
       ))}
-      {resto > 0 && <span className="ml-1.5 text-[11px] font-semibold text-luwi-texto/70">+{resto}</span>}
+      {resto > 0 && (
+        <span className="ml-1.5 text-[11px] font-semibold text-luwi-texto/70">
+          +{resto}
+        </span>
+      )}
     </div>
   );
 }
@@ -79,7 +108,10 @@ export default function RutasListPage() {
   const [query, setQuery] = useState("");
   const [empresas, setEmpresas] = useState([]);
   const [estadoCursos, setEstadoCursos] = useState([]);
-  const [vista, setVista] = useVistaGuardada("rutas", "mapa", ["mapa", "tabla"]);
+  const [vista, setVista] = useVistaGuardada("rutas", "mapa", [
+    "mapa",
+    "tabla",
+  ]);
   const [seleccion, setSeleccion] = useState(() => new Set());
   const [abierta, setAbierta] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -91,9 +123,15 @@ export default function RutasListPage() {
       rutasService
         .list()
         .then(setItems)
-        .catch((e) => toast({ variant: "error", title: "No se pudieron cargar las rutas", description: errMsg(e) }))
+        .catch((e) =>
+          toast({
+            variant: "error",
+            title: "No se pudieron cargar las rutas",
+            description: errMsg(e),
+          }),
+        )
         .finally(() => setLoading(false)),
-    [toast]
+    [toast],
   );
 
   useEffect(() => {
@@ -108,9 +146,16 @@ export default function RutasListPage() {
     }
   }, [location, navigate, toast]);
 
-  const irANueva = useCallback(() => navigate("/dashboard/rutas/nuevo"), [navigate]);
+  const irANueva = useCallback(
+    () => navigate("/dashboard/rutas/nuevo"),
+    [navigate],
+  );
   const limpiarSeleccion = useCallback(() => setSeleccion(new Set()), []);
-  useAtajosListado({ buscarRef, onNuevo: irANueva, onEscape: limpiarSeleccion });
+  useAtajosListado({
+    buscarRef,
+    onNuevo: irANueva,
+    onEscape: limpiarSeleccion,
+  });
 
   // ---------- Filtros ----------
   const q = query.trim().toLowerCase();
@@ -118,24 +163,43 @@ export default function RutasListPage() {
     () =>
       [...new Set(items.map((r) => r.empresaNombre).filter(Boolean))]
         .sort()
-        .map((e) => ({ value: e, label: e, count: items.filter((r) => r.empresaNombre === e).length })),
-    [items]
+        .map((e) => ({
+          value: e,
+          label: e,
+          count: items.filter((r) => r.empresaNombre === e).length,
+        })),
+    [items],
   );
   const opcionesCursos = [
-    { value: "con", label: "Con cursos", count: items.filter((r) => r.cursos.length > 0).length },
-    { value: "sin", label: "Sin cursos", count: items.filter((r) => r.cursos.length === 0).length },
+    {
+      value: "con",
+      label: "Con cursos",
+      count: items.filter((r) => r.cursos.length > 0).length,
+    },
+    {
+      value: "sin",
+      label: "Sin cursos",
+      count: items.filter((r) => r.cursos.length === 0).length,
+    },
   ];
 
   const filtered = items.filter(
     (r) =>
-      (!q || `${r.nombre} ${r.puestoTitulo} ${r.empresaNombre}`.toLowerCase().includes(q)) &&
+      (!q ||
+        `${r.nombre} ${r.puestoTitulo} ${r.empresaNombre}`
+          .toLowerCase()
+          .includes(q)) &&
       (empresas.length === 0 || empresas.includes(r.empresaNombre)) &&
-      (estadoCursos.length === 0 || estadoCursos.includes(r.cursos.length ? "con" : "sin"))
+      (estadoCursos.length === 0 ||
+        estadoCursos.includes(r.cursos.length ? "con" : "sin")),
   );
 
   const chips = [
     ...empresas.map((e) => ({ key: `empresa::${e}`, label: `Empresa: ${e}` })),
-    ...estadoCursos.map((v) => ({ key: `cursos::${v}`, label: v === "con" ? "Con cursos" : "Sin cursos" })),
+    ...estadoCursos.map((v) => ({
+      key: `cursos::${v}`,
+      label: v === "con" ? "Con cursos" : "Sin cursos",
+    })),
   ];
   const quitarChip = (clave) => {
     const [tipo, v] = clave.split("::");
@@ -149,9 +213,17 @@ export default function RutasListPage() {
   };
   const hayFiltros = q || chips.length > 0;
 
-  const horasTotales = items.reduce((a, r) => a + (Number(r.duracionTotalHoras) || 0), 0);
-  const puestosCubiertos = new Set(items.map((r) => r.puestoId).filter(Boolean)).size;
-  const promedio = items.length ? Math.round((items.reduce((a, r) => a + r.cursos.length, 0) / items.length) * 10) / 10 : 0;
+  const horasTotales = items.reduce(
+    (a, r) => a + (Number(r.duracionTotalHoras) || 0),
+    0,
+  );
+  const puestosCubiertos = new Set(items.map((r) => r.puestoId).filter(Boolean))
+    .size;
+  const promedio = items.length
+    ? Math.round(
+        (items.reduce((a, r) => a + r.cursos.length, 0) / items.length) * 10,
+      ) / 10
+    : 0;
 
   // ---------- Selección ----------
   const ids = filtered.map((r) => r.id);
@@ -169,7 +241,11 @@ export default function RutasListPage() {
   // ---------- Acciones ----------
   const exportar = (lista) => {
     descargarCSV("rutas-luwi", COLUMNAS_CSV, lista);
-    toast({ variant: "success", title: "Exportación lista", description: `${plural(lista.length, "ruta", "rutas")} en formato CSV.` });
+    toast({
+      variant: "success",
+      title: "Exportación lista",
+      description: `${plural(lista.length, "ruta", "rutas")} en formato CSV.`,
+    });
   };
 
   async function duplicar(ruta) {
@@ -181,11 +257,20 @@ export default function RutasListPage() {
         puestoId: ruta.puestoId,
         cursoIds: ruta.cursos.map((c) => c.id),
       });
-      toast({ variant: "success", title: `Se duplicó “${ruta.nombre}”`, description: "La copia aparece en la lista con “(copia)” al final." });
+      toast({
+        variant: "success",
+        title: `Se duplicó “${ruta.nombre}”`,
+        description: "La copia aparece en la lista con “(copia)” al final.",
+      });
       setAbierta(null);
       await cargar();
     } catch (e) {
-      toast({ variant: "error", title: "No se pudo duplicar", description: errMsg(e, "Revisa que sus cursos sigan publicados."), duration: 8000 });
+      toast({
+        variant: "error",
+        title: "No se pudo duplicar",
+        description: errMsg(e, "Revisa que sus cursos sigan publicados."),
+        duration: 8000,
+      });
     } finally {
       setDuplicando(null);
     }
@@ -196,11 +281,16 @@ export default function RutasListPage() {
     setAbierta(null);
     const idsBorrar = new Set(lista.map((r) => r.id));
     setItems((prev) => prev.filter((r) => !idsBorrar.has(r.id)));
-    setSeleccion((prev) => new Set([...prev].filter((id) => !idsBorrar.has(id))));
+    setSeleccion(
+      (prev) => new Set([...prev].filter((id) => !idsBorrar.has(id))),
+    );
 
     toast({
       variant: "info",
-      title: lista.length === 1 ? `Se eliminó “${lista.at(0).nombre}”` : `Se eliminaron ${lista.length} rutas`,
+      title:
+        lista.length === 1
+          ? `Se eliminó “${lista.at(0).nombre}”`
+          : `Se eliminaron ${lista.length} rutas`,
       description: "Puedes deshacerlo durante unos segundos.",
       duration: TIEMPO_DESHACER,
       action: {
@@ -222,28 +312,56 @@ export default function RutasListPage() {
         }
         if (fallidas.length) {
           setItems((prev) => [...prev, ...fallidas]);
-          toast({ variant: "error", title: "No se pudo eliminar", description: `${plural(fallidas.length, "ruta sigue", "rutas siguen")} en la lista.` });
+          toast({
+            variant: "error",
+            title: "No se pudo eliminar",
+            description: `${plural(fallidas.length, "ruta sigue", "rutas siguen")} en la lista.`,
+          });
         }
       },
     });
   }
 
   const botonNuevo = (
-    <ActionButton variant="primary" to="/dashboard/rutas/nuevo" title="Atajo: N">
+    <ActionButton
+      variant="primary"
+      to="/dashboard/rutas/nuevo"
+      title="Atajo: N"
+    >
       <Icon name="plus" className="h-4 w-4" />
       Nueva ruta
     </ActionButton>
   );
 
   const accionesFila = (r) => (
-    <div className="flex justify-end gap-1.5" onClick={(e) => e.stopPropagation()}>
-      <ActionButton size="sm" to={`/dashboard/rutas/${r.id}`} aria-label="Ver ruta" title="Ver ruta">
+    <div
+      className="flex justify-end gap-1.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <ActionButton
+        size="sm"
+        to={`/dashboard/rutas/${r.id}`}
+        aria-label="Ver ruta"
+        title="Ver ruta"
+      >
         <Icon name="eye" className="h-4 w-4" />
       </ActionButton>
-      <ActionButton size="sm" variant="edit" to={`/dashboard/rutas/${r.id}/editar`} aria-label="Editar" title="Editar">
+      <ActionButton
+        size="sm"
+        variant="edit"
+        to={`/dashboard/rutas/${r.id}/editar`}
+        aria-label="Editar"
+        title="Editar"
+      >
         <Icon name="pencil" className="h-4 w-4" />
       </ActionButton>
-      <ActionButton size="sm" variant="danger" onClick={() => setToDelete([r])} aria-label="Eliminar" title="Eliminar">
+      <ActionButton
+        size="sm"
+        variant="danger"
+        onClick={() => setToDelete([r])}
+        aria-label="Eliminar"
+        title="Eliminar"
+      >
         <Icon name="trash" className="h-4 w-4" />
       </ActionButton>
     </div>
@@ -274,9 +392,17 @@ export default function RutasListPage() {
           {filtered.map((r) => {
             const marcado = seleccion.has(r.id);
             return (
-              <tr key={r.id} onClick={() => setAbierta(r)} className={`cursor-pointer transition ${marcado ? "bg-luwi-cristal-fondo/70" : "hover:bg-luwi-panel/60"}`}>
+              <tr
+                key={r.id}
+                onClick={() => setAbierta(r)}
+                className={`cursor-pointer transition ${marcado ? "bg-luwi-cristal-fondo/70" : "hover:bg-luwi-panel/60"}`}
+              >
                 <td className="w-12 py-3.5 pl-6 pr-0">
-                  <Checkbox checked={marcado} onChange={() => alternar(r.id)} label={`Seleccionar ${r.nombre}`} />
+                  <Checkbox
+                    checked={marcado}
+                    onChange={() => alternar(r.id)}
+                    label={`Seleccionar ${r.nombre}`}
+                  />
                 </td>
                 <td className="px-6 py-3.5">
                   <div className="flex items-center gap-3">
@@ -284,11 +410,17 @@ export default function RutasListPage() {
                       <Icon name="route" className="h-4 w-4" />
                     </Bubble>
                     <div className="min-w-0">
-                      <p className="max-w-[240px] truncate font-semibold" title={r.nombre}>
+                      <p
+                        className="max-w-60 truncate font-semibold"
+                        title={r.nombre}
+                      >
                         {r.nombre || "Sin nombre"}
                       </p>
                       {r.descripcion && (
-                        <p className="max-w-[240px] truncate text-xs text-luwi-texto/75" title={r.descripcion}>
+                        <p
+                          className="max-w-60 truncate text-xs text-luwi-texto/75"
+                          title={r.descripcion}
+                        >
                           {r.descripcion}
                         </p>
                       )}
@@ -296,14 +428,22 @@ export default function RutasListPage() {
                   </div>
                 </td>
                 <td className="px-6 py-3.5">
-                  <div className="flex max-w-[240px] flex-col items-start gap-1">
+                  <div className="flex max-w-60 flex-col items-start gap-1">
                     <Badge>{r.puestoTitulo || "—"}</Badge>
-                    {r.empresaNombre && <span className="truncate text-xs text-luwi-texto/75">{r.empresaNombre}</span>}
+                    {r.empresaNombre && (
+                      <span className="truncate text-xs text-luwi-texto/75">
+                        {r.empresaNombre}
+                      </span>
+                    )}
                   </div>
                 </td>
                 <td className="px-6 py-3.5">
                   <MiniRoadmap cursos={r.cursos} max={8} />
-                  {r.cursos.length > 0 && <p className="mt-1 text-[11px] text-luwi-texto/60">{plural(r.cursos.length, "curso", "cursos")}</p>}
+                  {r.cursos.length > 0 && (
+                    <p className="mt-1 text-[11px] text-luwi-texto/60">
+                      {plural(r.cursos.length, "curso", "cursos")}
+                    </p>
+                  )}
                 </td>
                 <td className="px-6 py-3.5">
                   <span className="inline-flex items-center gap-1.5 font-medium">
@@ -321,7 +461,13 @@ export default function RutasListPage() {
   );
 
   const vistaMapa = (
-    <MapaRutas rutas={filtered} seleccion={seleccion} onSeleccionar={alternar} onAbrir={setAbierta} onEliminar={(r) => setToDelete([r])} />
+    <MapaRutas
+      rutas={filtered}
+      seleccion={seleccion}
+      onSeleccionar={alternar}
+      onAbrir={setAbierta}
+      onEliminar={(r) => setToDelete([r])}
+    />
   );
 
   // Rutas del carrusel: las más completas primero
@@ -329,9 +475,13 @@ export default function RutasListPage() {
     () =>
       [...items]
         .filter((r) => r.cursos.length > 0)
-        .sort((a, b) => b.cursos.length - a.cursos.length || (b.duracionTotalHoras ?? 0) - (a.duracionTotalHoras ?? 0))
+        .sort(
+          (a, b) =>
+            b.cursos.length - a.cursos.length ||
+            (b.duracionTotalHoras ?? 0) - (a.duracionTotalHoras ?? 0),
+        )
         .slice(0, 5),
-    [items]
+    [items],
   );
 
   const tablaRef = useRef(null);
@@ -352,7 +502,10 @@ export default function RutasListPage() {
             : [
                 { label: "Rutas creadas", value: items.length },
                 { label: "Puestos cubiertos", value: puestosCubiertos },
-                { label: "Horas de formación", value: `${horasTotales.toLocaleString("es-DO")} h` },
+                {
+                  label: "Horas de formación",
+                  value: `${horasTotales.toLocaleString("es-DO")} h`,
+                },
                 { label: "Cursos por ruta", value: promedio },
               ]
         }
@@ -364,60 +517,117 @@ export default function RutasListPage() {
           {destacadas.length > 0 ? (
             <RutaDestacada rutas={destacadas} onAbrir={setAbierta} />
           ) : (
-            <div className="rounded-[28px] bg-luwi-panel p-6 text-sm text-luwi-texto">Agrega cursos a tus rutas para verlas aquí como un camino.</div>
+            <div className="rounded-[28px] bg-luwi-panel p-6 text-sm text-luwi-texto">
+              Agrega cursos a tus rutas para verlas aquí como un camino.
+            </div>
           )}
           <MezclaNiveles rutas={items} onFiltrarSinCursos={verSinCursos} />
         </div>
       )}
 
       <div ref={tablaRef} className="scroll-mt-24">
-      <TableCard>
-        <div className="space-y-3 border-b border-luwi-linea/70 p-5">
-          <div className="flex flex-wrap items-center gap-3">
-            <div ref={buscarRef} className="min-w-0 flex-1 basis-56">
-              <SearchBox value={query} onChange={setQuery} placeholder="Buscar por nombre, puesto o empresa" className="w-full" />
+        <TableCard>
+          <div className="space-y-3 border-b border-luwi-linea/70 p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <div ref={buscarRef} className="min-w-0 flex-1 basis-56">
+                <SearchBox
+                  value={query}
+                  onChange={setQuery}
+                  placeholder="Buscar por nombre, puesto o empresa"
+                  className="w-full"
+                />
+              </div>
+              <FilterMenu
+                label="Empresa"
+                options={opcionesEmpresa}
+                value={empresas}
+                onChange={setEmpresas}
+              />
+              <FilterMenu
+                label="Contenido"
+                options={opcionesCursos}
+                value={estadoCursos}
+                onChange={setEstadoCursos}
+              />
+              <ViewSwitcher
+                value={vista}
+                onChange={setVista}
+                opciones={["mapa", "tabla"]}
+              />
+              <ActionButton
+                onClick={() => exportar(filtered)}
+                disabled={!filtered.length}
+                title="Exportar lo que ves a CSV"
+              >
+                <DownloadIcon className="h-4 w-4" />
+                Exportar
+              </ActionButton>
             </div>
-            <FilterMenu label="Empresa" options={opcionesEmpresa} value={empresas} onChange={setEmpresas} />
-            <FilterMenu label="Contenido" options={opcionesCursos} value={estadoCursos} onChange={setEstadoCursos} />
-            <ViewSwitcher value={vista} onChange={setVista} opciones={["mapa", "tabla"]} />
-            <ActionButton onClick={() => exportar(filtered)} disabled={!filtered.length} title="Exportar lo que ves a CSV">
-              <DownloadIcon className="h-4 w-4" />
-              Exportar
-            </ActionButton>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <FilterChips chips={chips} onRemove={quitarChip} onClear={limpiarTodo} />
-            <div className="ml-auto flex items-center gap-4">
-              <LeyendaNiveles />
-              <CountPill>{plural(filtered.length, "ruta", "rutas")}</CountPill>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <FilterChips
+                chips={chips}
+                onRemove={quitarChip}
+                onClear={limpiarTodo}
+              />
+              <div className="ml-auto flex items-center gap-4">
+                <LeyendaNiveles />
+                <CountPill>
+                  {plural(filtered.length, "ruta", "rutas")}
+                </CountPill>
+              </div>
             </div>
           </div>
-        </div>
 
-        {loading ? (
-          <TableSkeleton />
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon={RouteIcon}
-            title={hayFiltros ? "Sin resultados" : "Aún no hay rutas de aprendizaje"}
-            text={hayFiltros ? "No hay rutas que coincidan con la búsqueda o los filtros." : "Crea una ruta y ordena los cursos que necesita cada puesto."}
-            action={hayFiltros ? <ActionButton onClick={limpiarTodo}>Limpiar filtros</ActionButton> : botonNuevo}
-          />
-        ) : vista === "mapa" ? (
-          vistaMapa
-        ) : (
-          vistaTabla
-        )}
-
-      </TableCard>
+          {loading ? (
+            <TableSkeleton />
+          ) : filtered.length === 0 ? (
+            <EmptyState
+              icon={RouteIcon}
+              title={
+                hayFiltros
+                  ? "Sin resultados"
+                  : "Aún no hay rutas de aprendizaje"
+              }
+              text={
+                hayFiltros
+                  ? "No hay rutas que coincidan con la búsqueda o los filtros."
+                  : "Crea una ruta y ordena los cursos que necesita cada puesto."
+              }
+              action={
+                hayFiltros ? (
+                  <ActionButton onClick={limpiarTodo}>
+                    Limpiar filtros
+                  </ActionButton>
+                ) : (
+                  botonNuevo
+                )
+              }
+            />
+          ) : vista === "mapa" ? (
+            vistaMapa
+          ) : (
+            vistaTabla
+          )}
+        </TableCard>
       </div>
 
       <BulkBar
         count={seleccionadas.length}
         onClear={limpiarSeleccion}
         actions={[
-          { key: "exportar", label: "Exportar", icon: DownloadIcon, onClick: () => exportar(seleccionadas) },
-          { key: "eliminar", label: "Eliminar", icon: TrashIcon, danger: true, onClick: () => setToDelete(seleccionadas) },
+          {
+            key: "exportar",
+            label: "Exportar",
+            icon: DownloadIcon,
+            onClick: () => exportar(seleccionadas),
+          },
+          {
+            key: "eliminar",
+            label: "Eliminar",
+            icon: TrashIcon,
+            danger: true,
+            onClick: () => setToDelete(seleccionadas),
+          },
         ]}
       />
 
@@ -427,11 +637,20 @@ export default function RutasListPage() {
         onClose={() => setAbierta(null)}
         icon={RouteIcon}
         title={abierta?.nombre}
-        subtitle={abierta ? [abierta.puestoTitulo, abierta.empresaNombre].filter(Boolean).join(" · ") : ""}
+        subtitle={
+          abierta
+            ? [abierta.puestoTitulo, abierta.empresaNombre]
+                .filter(Boolean)
+                .join(" · ")
+            : ""
+        }
         footer={
           abierta && (
             <>
-              <ActionButton onClick={() => duplicar(abierta)} disabled={duplicando === abierta.id}>
+              <ActionButton
+                onClick={() => duplicar(abierta)}
+                disabled={duplicando === abierta.id}
+              >
                 <Icon name="layers" className="h-4 w-4" />
                 {duplicando === abierta.id ? "Duplicando…" : "Duplicar"}
               </ActionButton>
@@ -439,7 +658,10 @@ export default function RutasListPage() {
                 <ExpandIcon className="h-4 w-4" />
                 Ver ruta
               </ActionButton>
-              <ActionButton variant="primary" to={`/dashboard/rutas/${abierta.id}/editar`}>
+              <ActionButton
+                variant="primary"
+                to={`/dashboard/rutas/${abierta.id}/editar`}
+              >
                 <Icon name="pencil" className="h-4 w-4" />
                 Editar
               </ActionButton>
@@ -449,20 +671,30 @@ export default function RutasListPage() {
       >
         {abierta && (
           <>
-            {abierta.descripcion && <p className="mb-5 whitespace-pre-line text-sm text-luwi-texto">{abierta.descripcion}</p>}
+            {abierta.descripcion && (
+              <p className="mb-5 whitespace-pre-line text-sm text-luwi-texto">
+                {abierta.descripcion}
+              </p>
+            )}
 
             <div className="mb-5 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-luwi-panel px-4 py-3">
                 <p className="text-[11px] text-luwi-texto/75">Cursos</p>
-                <p className="text-xl font-bold text-luwi-profundo">{abierta.cursos.length}</p>
+                <p className="text-xl font-bold text-luwi-profundo">
+                  {abierta.cursos.length}
+                </p>
               </div>
               <div className="rounded-2xl bg-luwi-panel px-4 py-3">
                 <p className="text-[11px] text-luwi-texto/75">Duración total</p>
-                <p className="text-xl font-bold text-luwi-profundo">{formatoHoras(abierta.duracionTotalHoras)}</p>
+                <p className="text-xl font-bold text-luwi-profundo">
+                  {formatoHoras(abierta.duracionTotalHoras)}
+                </p>
               </div>
             </div>
 
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.1em] text-luwi-texto/60">Camino de la ruta</p>
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-luwi-texto/60">
+              Camino de la ruta
+            </p>
             {abierta.cursos.length === 0 ? (
               <p className="rounded-xl bg-amber-50 px-4 py-5 text-center text-xs text-amber-800 ring-1 ring-inset ring-amber-200">
                 Esta ruta no tiene cursos. Edítala para agregarlos.
@@ -472,16 +704,30 @@ export default function RutasListPage() {
                 {abierta.cursos.map((c, i) => {
                   const ultimo = i === abierta.cursos.length - 1;
                   return (
-                    <li key={c.id} className="relative flex gap-3 pb-4 last:pb-0">
-                      {!ultimo && <span aria-hidden="true" className="absolute left-[15px] top-9 h-[calc(100%-28px)] w-0.5 rounded-full bg-luwi-linea" />}
-                      <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-xs font-bold text-white ${nivelDe(c).nodo}`}>
+                    <li
+                      key={c.id}
+                      className="relative flex gap-3 pb-4 last:pb-0"
+                    >
+                      {!ultimo && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-3.75 top-9 h-[calc(100%-28px)] w-0.5 rounded-full bg-luwi-linea"
+                        />
+                      )}
+                      <span
+                        className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-xs font-bold text-white ${nivelDe(c).nodo}`}
+                      >
                         {i + 1}
                       </span>
                       <div className="min-w-0 pt-0.5">
-                        <p className="text-sm font-semibold leading-snug text-luwi-profundo">{c.titulo}</p>
+                        <p className="text-sm font-semibold leading-snug text-luwi-profundo">
+                          {c.titulo}
+                        </p>
                         <p className="text-xs text-luwi-texto/70">
                           {nivelDe(c).label}
-                          {c.duracionHoras ? ` · ${formatoHoras(c.duracionHoras)}` : ""}
+                          {c.duracionHoras
+                            ? ` · ${formatoHoras(c.duracionHoras)}`
+                            : ""}
                         </p>
                       </div>
                     </li>
