@@ -9,12 +9,14 @@ import { CheckCircleIcon, ClockIcon } from "../../components/dashboard/icons";
 import {
   enviarMiEvaluacionPrevia,
   getMiEvaluacionPrevia,
+  getRevisionMiEvaluacionPrevia,
   iniciarMiEvaluacionPrevia,
 } from "../../services/miEvaluacionPreviaService";
 
 // Evaluación previa al puesto, lado del postulante (FE-8).
-// Una pregunta a la vez, con barra de progreso. Hay un solo intento y nunca se muestran
-// las respuestas correctas: al final, "Evaluación enviada".
+// Una pregunta a la vez, con barra de progreso. Hay un solo intento.
+// Al enviar se muestra la calificación y el nivel por competencia (Mejora 3). El detalle de
+// respuestas correctas e incorrectas solo aparece si RR. HH. habilita la revisión.
 // Las respuestas se guardan en sessionStorage para no perderlas si recarga la página.
 
 const claveRespuestas = (intentoId) => `luwi-previa-${intentoId}`;
@@ -35,21 +37,151 @@ function Tarjeta({ children }) {
   );
 }
 
-function PantallaEnviada() {
+const NIVEL = {
+  DOMINA: { texto: "Dominas", cls: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
+  PARCIAL: { texto: "Parcial", cls: "bg-luwi-antique text-luwi-fawn-deep ring-luwi-fawn/45" },
+  BRECHA: { texto: "Por reforzar", cls: "bg-red-50 text-red-700 ring-red-200" },
+};
+
+function Revision({ datos, onVolver }) {
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <Tarjeta>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-extrabold text-luwi-profundo">Tus respuestas</h1>
+            <p className="text-sm text-luwi-texto">
+              {datos.resultado.correctas} de {datos.resultado.total} correctas · {Math.round(datos.resultado.calificacion)} %
+            </p>
+          </div>
+          <ActionButton onClick={onVolver}>Volver al resultado</ActionButton>
+        </div>
+      </Tarjeta>
+      {datos.preguntas.map((p, i) => (
+        <Tarjeta key={p._id}>
+          <div className="flex items-start justify-between gap-3">
+            <p className="text-xs font-bold text-luwi-texto/70">
+              Pregunta {i + 1}
+              {p.competencia ? ` · ${p.competencia}` : ""}
+            </p>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
+                p.esCorrecta ? "bg-emerald-50 text-emerald-700 ring-emerald-200" : "bg-red-50 text-red-700 ring-red-200"
+              }`}
+            >
+              {p.esCorrecta ? "Correcta" : "Incorrecta"}
+            </span>
+          </div>
+          <p className="mt-2 font-semibold text-luwi-profundo">{p.pregunta}</p>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {p.opciones.map((op) => {
+              const correcta = op === p.respuestaCorrecta;
+              const tuya = op === p.tuRespuesta;
+              return (
+                <li
+                  key={op}
+                  className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2 ${
+                    correcta
+                      ? "bg-emerald-50 text-emerald-800"
+                      : tuya
+                        ? "bg-red-50 text-red-800"
+                        : "text-luwi-texto"
+                  }`}
+                >
+                  <span>{op}</span>
+                  <span className="shrink-0 text-xs font-semibold">
+                    {correcta && tuya ? "Tu respuesta (correcta)" : correcta ? "Respuesta correcta" : tuya ? "Tu respuesta" : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Tarjeta>
+      ))}
+    </div>
+  );
+}
+
+function PantallaEnviada({ resultado }) {
+  const [revision, setRevision] = useState(null);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+
+  async function verRevision() {
+    setCargando(true);
+    setError("");
+    try {
+      setRevision(await getRevisionMiEvaluacionPrevia());
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  if (revision) return <Revision datos={revision} onVolver={() => setRevision(null)} />;
+
   return (
     <Tarjeta>
-      <div className="flex flex-col items-center py-6 text-center">
+      <div className="flex flex-col items-center py-4 text-center">
         <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-colonial-fawn text-luwi-profundo shadow-[0_12px_24px_-10px_rgba(209,177,124,0.8)]">
           <CheckCircleIcon className="h-8 w-8" />
         </span>
         <h1 className="mt-5 text-2xl font-extrabold text-luwi-profundo">Evaluación enviada</h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-luwi-texto">
-          Gracias por completarla. Recursos Humanos revisará tus resultados y te asignará una capacitación según lo que
-          necesites reforzar.
+
+        {resultado ? (
+          <>
+            <p className="mt-4 text-5xl font-extrabold text-luwi-medio">{Math.round(resultado.calificacion)} %</p>
+            <p className="mt-1 text-sm text-luwi-texto">
+              {resultado.correctas} de {resultado.total} respuestas correctas
+            </p>
+          </>
+        ) : null}
+
+        {resultado?.porCompetencia?.length > 0 && (
+          <ul className="mt-6 w-full max-w-md divide-y divide-luwi-linea/70 rounded-2xl border border-luwi-linea text-left">
+            {resultado.porCompetencia.map((c) => {
+              const n = NIVEL[c.nivel] ?? NIVEL.PARCIAL;
+              return (
+                <li key={c.nombre} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
+                  <span className="font-medium text-luwi-profundo">{c.nombre}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-luwi-texto">{Math.round(c.porcentaje)} %</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${n.cls}`}>{n.texto}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <p className="mt-5 max-w-md text-sm leading-relaxed text-luwi-texto">
+          No es una nota para aprobar: sirve para saber qué reforzar. Recursos Humanos revisará tus resultados y te asignará
+          una capacitación según lo que necesites.
         </p>
-        <ActionButton variant="primary" to="/inicio" className="mt-6">
-          Volver al inicio
-        </ActionButton>
+
+        {error && (
+          <div className="mt-4 w-full max-w-md">
+            <ErrorBanner>{error}</ErrorBanner>
+          </div>
+        )}
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {resultado?.revisionHabilitada ? (
+            <ActionButton onClick={verRevision} disabled={cargando}>
+              {cargando ? "Cargando…" : "Ver mis respuestas"}
+            </ActionButton>
+          ) : (
+            resultado && (
+              <p className="w-full text-xs text-luwi-texto/80">
+                Recursos Humanos decidirá si puedes ver cuáles respondiste bien y cuáles no.
+              </p>
+            )
+          )}
+          <ActionButton variant="primary" to="/inicio">
+            Volver al inicio
+          </ActionButton>
+        </div>
       </div>
     </Tarjeta>
   );
@@ -81,6 +213,7 @@ export default function EvaluacionPreviaPostulante() {
   const [error, setError] = useState("");
   const [confirmar, setConfirmar] = useState(false);
   const [enviada, setEnviada] = useState(false);
+  const [resultado, setResultado] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true);
@@ -116,8 +249,10 @@ export default function EvaluacionPreviaPostulante() {
       setIndice(primeraSin === -1 ? Math.max(0, preguntas.length - 1) : primeraSin);
       setSesion(data);
     } catch (e) {
-      if (e.data?.codigo === "YA_RESPONDIDA") setEnviada(true);
-      else setError(e.message);
+      if (e.data?.codigo === "YA_RESPONDIDA") {
+        setEnviada(true);
+        cargar();
+      } else setError(e.message);
     } finally {
       setIniciando(false);
     }
@@ -128,17 +263,19 @@ export default function EvaluacionPreviaPostulante() {
     setEnviando(true);
     setError("");
     try {
-      await enviarMiEvaluacionPrevia(
+      const res = await enviarMiEvaluacionPrevia(
         sesion.intento.intentoId,
         preguntas.map((p) => ({ pregunta: p._id, respuesta: respuestas[p._id] }))
       );
       sessionStorage.removeItem(claveRespuestas(sesion.intento.intentoId));
       setConfirmar(false);
+      setResultado(res?.resultado ?? null);
       setEnviada(true);
     } catch (e) {
       setConfirmar(false);
       if (e.data?.codigo === "YA_RESPONDIDA") {
         setEnviada(true);
+        cargar();
         return;
       }
       const sin = e.data?.preguntasSinResponder;
@@ -152,7 +289,7 @@ export default function EvaluacionPreviaPostulante() {
     }
   }
 
-  if (enviada) return <PantallaEnviada />;
+  if (enviada) return <PantallaEnviada resultado={resultado ?? estado?.resultado} />;
   if (cargando && !estado) return <Cargando filas={2} />;
   if (errorCarga && !estado) return <ErrorCarga mensaje={errorCarga} onRetry={cargar} />;
 
@@ -296,7 +433,7 @@ export default function EvaluacionPreviaPostulante() {
 
   // ---------- Antes de empezar ----------
   const e = estado?.estado;
-  if (e === "COMPLETADA") return <PantallaEnviada />;
+  if (e === "COMPLETADA") return <PantallaEnviada resultado={estado?.resultado} />;
   if (e === "SIN_PROCESO") return <SinEvaluacion mensaje="Todavía no tienes un proceso de formación." />;
   if (e === "NO_HABILITADA") return <SinEvaluacion mensaje="Recursos Humanos aún no te ha habilitado la evaluación previa." />;
   if (e === "CERRADA") return <SinEvaluacion mensaje="Esta evaluación ya se cerró. Contacta a Recursos Humanos." />;

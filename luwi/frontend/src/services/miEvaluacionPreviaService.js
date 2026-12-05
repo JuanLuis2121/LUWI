@@ -1,14 +1,16 @@
 import { request } from "./api";
 
 // Evaluación previa al puesto, lado del postulante (BE-8 / FE-8).
-// Base: /api/mi-formacion/evaluacion-previa. Nunca devuelve respuestas correctas ni resultados.
+// Base: /api/mi-formacion/evaluacion-previa. Las respuestas correctas solo llegan si RR. HH.
+// habilita la revisión (Mejora 3); la calificación se muestra al enviar.
 const BASE = "/mi-formacion/evaluacion-previa";
 
 /**
  * Estado de mi evaluación previa.
  * { estado: SIN_PROCESO | NO_HABILITADA | PENDIENTE | EN_CURSO | COMPLETADA | CERRADA,
  *   puesto?: { id, titulo }, procesoSuspendido?, evaluacion?: { evaluacionId, titulo, descripcion, totalPreguntas },
- *   intento?: { intentoId, estado, fechaInicio, fechaFinalizacion }, mensaje? }
+ *   intento?: { intentoId, estado, fechaInicio, fechaFinalizacion }, mensaje?,
+ *   resultado?: { calificacion, correctas, total, porCompetencia: [{ nombre, porcentaje, nivel }], revisionHabilitada } }
  */
 export async function getMiEvaluacionPrevia() {
   const json = await request(BASE, { fallback: "No se pudo consultar tu evaluación previa" });
@@ -35,4 +37,15 @@ export async function enviarMiEvaluacionPrevia(intentoId, respuestas) {
     fallback: "No se pudieron guardar tus respuestas. Inténtalo nuevamente.",
   });
   return { message: json.message, ...json.data };
+}
+
+/**
+ * Detalle de cada pregunta (solo si RR. HH. habilitó la revisión).
+ * { titulo, resultado, preguntas: [{ _id, pregunta, competencia, opciones, tuRespuesta, respuestaCorrecta, esCorrecta }] }
+ */
+export async function getRevisionMiEvaluacionPrevia() {
+  const json = await request(`${BASE}/revision`, {
+    fallback: "No se pudo cargar la revisión de tu evaluación",
+  });
+  return json.data;
 }

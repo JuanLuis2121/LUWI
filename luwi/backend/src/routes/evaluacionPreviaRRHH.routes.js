@@ -9,6 +9,7 @@ import {
   eliminarPreguntaPrevia,
   habilitarEvaluacionPrevia,
   cerrarEvaluacionPrevia,
+  revisionEvaluacionPrevia,
 } from "../controllers/evaluacionPreviaRRHH.controller.js";
 
 // BE-7 · Evaluación previa, lado de RR. HH.
@@ -127,5 +128,24 @@ router.delete("/:procesoId/evaluacion-previa/preguntas/:preguntaId", puedeGestio
  */
 router.patch("/:procesoId/evaluacion-previa/habilitar", puedeGestionar, habilitarEvaluacionPrevia);
 router.patch("/:procesoId/evaluacion-previa/cerrar", puedeGestionar, cerrarEvaluacionPrevia);
+
+/**
+ * @swagger
+ * /api/procesos-formacion/{procesoId}/evaluacion-previa/revision:
+ *   patch:
+ *     summary: Permitir o retirar que el postulante vea sus respuestas correctas e incorrectas
+ *     tags: [Evaluación previa]
+ *     security: [{ cookieAuth: [] }]
+ *     parameters: [{ in: path, name: procesoId, required: true, schema: { type: string } }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { type: object, required: [habilitada], properties: { habilitada: { type: boolean } } }
+ *     responses:
+ *       200: { description: "{ message, data: { revisionHabilitada } }" }
+ *       409: { description: "El postulante todavía no envió la evaluación" }
+ */
+router.patch("/:procesoId/evaluacion-previa/revision", puedeGestionar, revisionEvaluacionPrevia);
 
 export default router;

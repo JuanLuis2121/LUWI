@@ -186,9 +186,17 @@ function NotasUnidad({ asignacionId, unidadId }) {
   );
 }
 
+// Mejora 4: "45 s" o "1:20 min"
+function formatoEspera(seg) {
+  if (seg < 60) return `${seg} s`;
+  const m = Math.floor(seg / 60);
+  const r = String(seg % 60).padStart(2, "0");
+  return `${m}:${r} min`;
+}
+
 // ---------- Contenido de una unidad ----------
 
-function ContenidoUnidad({ unidad }) {
+function ContenidoUnidad({ unidad, finRef, onAbrirRecurso }) {
   const embed = unidad.tipo === "VIDEO" ? urlIncrustable(unidad.recursoUrl) : null;
 
   return (
@@ -218,11 +226,15 @@ function ContenidoUnidad({ unidad }) {
         <p className="mt-5 text-sm text-luwi-texto">Esta unidad no tiene contenido.</p>
       ) : null}
 
+      {/* Mejora 4: marca el final del contenido para saber si el postulante llegó hasta aquí */}
+      <div ref={finRef} aria-hidden="true" className="h-px" />
+
       {unidad.recursoUrl && (
         <a
           href={unidad.recursoUrl}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={onAbrirRecurso}
           className="mt-5 inline-flex items-center gap-2 rounded-xl border border-luwi-tecno/30 bg-luwi-tecno/5 px-4 py-2.5 text-sm font-semibold text-luwi-medio transition hover:bg-luwi-tecno/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-luwi-tecno/40"
         >
           {embed ? "Abrir en otra pestaña" : "Abrir recurso"}
@@ -249,6 +261,12 @@ function CursoContenido() {
   const [errorAvance, setErrorAvance] = useState("");
   const [enfoque, setEnfoque] = useState(false);
   const [celebrar, setCelebrar] = useState(null); // { ruta: boolean, siguiente }
+
+  // Mejora 4: evidencia de que revisó el contenido antes de poder marcar la unidad
+  const [segundosEnUnidad, setSegundosEnUnidad] = useState(0);
+  const [llegoAlFinal, setLlegoAlFinal] = useState(false);
+  const [abrioRecurso, setAbrioRecurso] = useState(false);
+  const finRef = useRef(null);
 
   // Ante 403/404 se vuelve a "Mi formación" con el motivo
   const salirSinAcceso = useCallback(
@@ -283,6 +301,36 @@ function CursoContenido() {
     if (!unidadId) return;
     guardarUltimaConsulta(asignacionId, { cursoAsignadoId, unidadId }).catch(salirSinAcceso);
   }, [asignacionId, cursoAsignadoId, unidadId, salirSinAcceso]);
+
+  // Mejora 4: al cambiar de unidad se reinicia el tiempo y las condiciones
+  useEffect(() => {
+    setSegundosEnUnidad(0);
+    setLlegoAlFinal(false);
+    setAbrioRecurso(false);
+  }, [unidadId]);
+
+  // Cuenta solo mientras la pestaña está visible
+  useEffect(() => {
+    if (!unidadId) return undefined;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible") setSegundosEnUnidad((v) => v + 1);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [unidadId]);
+
+  // ¿Llegó al final del contenido?
+  useEffect(() => {
+    const el = finRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setLlegoAlFinal(true);
+      return undefined;
+    }
+    const obs = new IntersectionObserver((entradas) => {
+      if (entradas.some((e) => e.isIntersecting)) setLlegoAlFinal(true);
+    });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [unidadId, detalle, enfoque]);
 
   const unidades = detalle?.unidades ?? [];
   const indice = Math.max(0, unidades.findIndex((u) => u._id === unidadId));
@@ -319,10 +367,27 @@ function CursoContenido() {
       porcentajeGeneral: data?.porcentajeGeneral ?? d.porcentajeGeneral,
     }));
 
+  // Mejora 4: condiciones para poder marcar la unidad
+  const minimo = unidad?.segundosMinimos ?? 0;
+  const restantes = Math.max(0, minimo - segundosEnUnidad);
+  const debeAbrirRecurso =
+    !!unidad?.recursoUrl && (unidad.tipo === "ENLACE" || (unidad.tipo === "VIDEO" && !urlIncrustable(unidad.recursoUrl)));
+  const pendientes = [];
+  if (unidad && !unidad.revisada) {
+    if (!llegoAlFinal) pendientes.push("llega al final del contenido");
+    if (debeAbrirRecurso && !abrioRecurso) pendientes.push("abre el recurso");
+    if (restantes > 0) pendientes.push(`espera ${formatoEspera(restantes)}`);
+  }
+  const puedeMarcar = !unidad || unidad.revisada || pendientes.length === 0;
+
   /** Marca la unidad actual; con `continuar` pasa a la siguiente. */
   const marcar = async ({ continuar = false } = {}) => {
     if (!unidad || unidad.revisada || marcando) {
       if (continuar && siguiente) irAUnidad(siguiente._id);
+      return;
+    }
+    if (!puedeMarcar) {
+      setErrorAvance(`Para marcarla como revisada, ${pendientes.join(", ")}.`);
       return;
     }
     const idUnidad = unidad._id;
@@ -342,7 +407,9 @@ function CursoContenido() {
         if (continuar && siguiente) irAUnidad(siguiente._id);
       }
     } catch (err) {
-      if (err?.status === 409) {
+      if (err?.status === 409 && err.data?.codigo === "CONTENIDO_SIN_VER") {
+        setErrorAvance(err.message);
+      } else if (err?.status === 409) {
         aplicarRevision(idUnidad, null);
         cargar();
       } else if (!salirSinAcceso(err)) {
@@ -428,7 +495,14 @@ function CursoContenido() {
 
       <h2 className="mt-2 break-words text-[24px] font-bold leading-tight tracking-[-0.02em] text-luwi-profundo">{unidad.titulo}</h2>
 
-      <ContenidoUnidad unidad={unidad} />
+      <ContenidoUnidad unidad={unidad} finRef={finRef} onAbrirRecurso={() => setAbrioRecurso(true)} />
+
+      {!unidad.revisada && pendientes.length > 0 && (
+        <p className="mt-5 flex items-start gap-2 rounded-xl bg-luwi-panel px-4 py-3 text-sm text-luwi-texto" role="status">
+          <ClockIcon className="mt-0.5 h-4 w-4 shrink-0 text-luwi-fawn-deep" />
+          <span>Para marcarla como revisada, {pendientes.join(", ")}.</span>
+        </p>
+      )}
 
       {errorAvance && (
         <div className="mt-5">
@@ -458,9 +532,21 @@ function CursoContenido() {
             </span>
           )
         ) : (
-          <button type="button" onClick={() => marcar({ continuar: true })} disabled={marcando} className={`${botonPrincipal} order-1 col-span-2 sm:order-2`} title="Atajo: M">
-            <CheckIcon className="h-4 w-4" strokeWidth={2.6} />
-            {marcando ? "Guardando…" : siguiente ? "Marcar y continuar" : "Marcar como revisada"}
+          <button
+            type="button"
+            onClick={() => marcar({ continuar: true })}
+            disabled={marcando || !puedeMarcar}
+            className={`${botonPrincipal} order-1 col-span-2 sm:order-2`}
+            title={puedeMarcar ? "Atajo: M" : "Revisa el contenido para poder marcarla"}
+          >
+            {puedeMarcar ? <CheckIcon className="h-4 w-4" strokeWidth={2.6} /> : <ClockIcon className="h-4 w-4" />}
+            {marcando
+              ? "Guardando…"
+              : !puedeMarcar && restantes > 0
+                ? `Disponible en ${formatoEspera(restantes)}`
+                : siguiente
+                  ? "Marcar y continuar"
+                  : "Marcar como revisada"}
           </button>
         )}
 

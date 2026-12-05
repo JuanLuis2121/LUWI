@@ -87,3 +87,13 @@ export async function cerrarEvaluacionPrevia(procesoId) {
     message: json.message ?? "Evaluación cerrada.",
   };
 }
+
+// Mejora 3: permitir (o retirar) que el postulante vea sus respuestas correctas e incorrectas.
+export async function revisionEvaluacionPrevia(procesoId, habilitada) {
+  const json = await request(`/procesos-formacion/${procesoId}/evaluacion-previa/revision`, {
+    method: "PATCH",
+    body: { habilitada },
+    fallback: "No se pudo actualizar la revisión",
+  });
+  return { data: json.data, message: json.message };
+}

@@ -11,7 +11,7 @@ import { empresaSchema } from "../validators/empresa.validator.js";
 import { requireAuth } from "../middlewares/auth.middleware.js";
 import { invitarUsuarioValidator } from "../validators/email.validator.js";
 import { invitarRRHHEnEmpresa } from "../controllers/email.controller.js";
-import { getUsuariosEmpresa } from "../controllers/usuariosEmpresa.controller.js";
+import { getUsuariosEmpresa, reenviarInvitacionUsuario } from "../controllers/usuariosEmpresa.controller.js";
 import { permitir } from "../middlewares/permisos.middleware.js";
 
 const router = Router();
@@ -249,6 +249,30 @@ router.post(
   permitir("usuarios", "invitar"),
   validateSchema(invitarUsuarioValidator),
   invitarRRHHEnEmpresa,
+);
+
+/**
+ * @swagger
+ * /api/empresas/{id}/usuarios/{usuarioId}/reenviar-invitacion:
+ *   post:
+ *     summary: Generar un enlace de activación nuevo para un usuario de RR. HH.
+ *     description: >
+ *       Invalida el enlace anterior, intenta enviar el nuevo por correo y lo devuelve
+ *       para copiarlo. Solo para cuentas pendientes de activar.
+ *     tags: [Empresas]
+ *     security: [{ cookieAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *       - { in: path, name: usuarioId, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: "{ message, data: { enlaceActivacion, expiraEn, correoEnviado } }" }
+ *       404: { description: "Usuario no encontrado en la empresa" }
+ *       409: { description: "La cuenta ya está activa o desactivada" }
+ */
+router.post(
+  "/:id/usuarios/:usuarioId/reenviar-invitacion",
+  permitir("usuarios", "invitar"),
+  reenviarInvitacionUsuario,
 );
 
 export default router;
