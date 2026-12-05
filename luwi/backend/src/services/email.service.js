@@ -43,7 +43,7 @@ export const enviarCorreoActivacion = async ({
 
   const saludo = nombre ? `Hola ${nombre},` : "Hola,";
 
-  await transporter.sendMail({
+  const info = await transporter.sendMail({
     from: `"LUWI" <${EMAIL_USER}>`,
     to: correo,
     subject: "Activa tu cuenta de LUWI",
@@ -59,4 +59,8 @@ El enlace es de un solo uso.
 
 Equipo LUWI`,
   });
+
+  if (!info.accepted.includes(correo)) {
+    throw new Error("El servidor de correo no aceptó al destinatario.");
+  }
 };

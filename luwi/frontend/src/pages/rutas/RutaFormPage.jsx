@@ -63,6 +63,48 @@ export default function RutaFormPage({ mode }) {
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
+  const [catalogoIA, setCatalogoIA] = useState(null);
+
+  useEffect(() => {
+    if (mode !== "create" || !puestoId) return;
+
+    const controller = new AbortController();
+
+    async function cargarSugerencias() {
+      try {
+        const propuestas = await rutasService.sugerirCursos(
+          puestoId,
+          controller.signal,
+        );
+
+        if (controller.signal.aborted) return;
+
+        setCatalogoIA({
+          puestoId,
+          cursos: propuestas.map((propuesta, indice) => ({
+            ...propuesta,
+            id: `ia-${puestoId}-${indice}`,
+            sugeridoPorIA: true,
+          })),
+        });
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        setCatalogoIA({
+          puestoId,
+          cursos: [],
+          error: errMsg(
+            error,
+            "No se pudieron generar cursos para este puesto.",
+          ),
+        });
+      }
+    }
+
+    cargarSugerencias();
+
+    return () => controller.abort();
+  }, [mode, puestoId]);
 
   useEffect(() => {
     let active = true;
@@ -133,6 +175,8 @@ export default function RutaFormPage({ mode }) {
         )
         .map(completo)
     : [];
+  const resultadoIA = catalogoIA?.puestoId === puestoId ? catalogoIA : null;
+  const generandoIA = mode === "create" && !!puestoId && !resultadoIA;
 
   const incompatibles = new Set(
     puesto
@@ -405,7 +449,10 @@ export default function RutaFormPage({ mode }) {
                   <select
                     id="puesto"
                     value={puestoId}
-                    onChange={(e) => setPuestoId(e.target.value)}
+                    onChange={(e) => {
+                      setCatalogoIA(null);
+                      setPuestoId(e.target.value);
+                    }}
                     className={inputCls(errors.puesto)}
                   >
                     <option value="">Selecciona un puesto</option>
@@ -450,8 +497,20 @@ export default function RutaFormPage({ mode }) {
                   subtitle="Arrastra o pulsa + para agregar"
                   icon={BookIcon}
                 >
+                  {generandoIA && (
+                    <p role="status" className="mb-3 text-sm text-luwi-texto">
+                      Generando cursos para este puesto…
+                    </p>
+                  )}
+
+                  {resultadoIA?.error && (
+                    <p role="status" className="mb-3 text-sm text-luwi-texto">
+                      {resultadoIA.error}
+                    </p>
+                  )}
+
                   <CatalogoCursos
-                    cursos={disponibles}
+                    cursos={[...(resultadoIA?.cursos ?? []), ...disponibles]}
                     onAgregar={agregar}
                     bloqueado={!puesto}
                   />

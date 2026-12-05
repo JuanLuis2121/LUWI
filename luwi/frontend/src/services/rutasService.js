@@ -55,6 +55,15 @@ export const rutasService = {
     const data = unwrap(await api.get(BASE));
     return (Array.isArray(data) ? data : []).map(normalizeRuta);
   },
+  async sugerirCursos(puestoId, signal) {
+    const res = await api.post(
+      `${BASE}/puestos/${puestoId}/sugerencias`,
+      null,
+      { signal },
+    );
+
+    return unwrap(res);
+  },
   async options() {
     const data = unwrap(await api.get(`${BASE}/opciones`));
     return {
@@ -75,7 +84,10 @@ export const rutasService = {
     const porId = new Map(opciones.cursos.map((c) => [c.id, c]));
     return rutas
       .filter((r) => r.puestoId === puestoId)
-      .map((r) => ({ ...r, cursos: r.cursos.map((c) => ({ ...c, ...(porId.get(c.id) ?? {}) })) }));
+      .map((r) => ({
+        ...r,
+        cursos: r.cursos.map((c) => ({ ...c, ...(porId.get(c.id) ?? {}) })),
+      }));
   },
   async get(id) {
     return normalizeRuta(unwrap(await api.get(`${BASE}/${id}`)));

@@ -92,7 +92,8 @@ const crearInvitacionPersonal = async (req, res, { empresaId, rol }) => {
 
       // Plan B: se devuelve el enlace para copiarlo y hacérselo llegar.
       return res.status(201).json({
-        message: "La cuenta quedó pendiente, pero el correo no se pudo enviar. Copia el enlace de activación.",
+        message:
+          "La cuenta quedó pendiente, pero el correo no se pudo enviar. Copia el enlace de activación.",
         correoEnviado: false,
         enlaceActivacion: enlaceDeActivacion(token),
         expiraEn,
@@ -100,8 +101,10 @@ const crearInvitacionPersonal = async (req, res, { empresaId, rol }) => {
     }
 
     return res.status(201).json({
-      message: "Invitación enviada correctamente.",
+      message: "El servidor de correo aceptó la invitación.",
       correoEnviado: true,
+      enlaceActivacion: enlaceDeActivacion(token),
+      expiraEn,
     });
   } catch (error) {
     if (error.code === 11000 && error.keyPattern?.email) {

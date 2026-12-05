@@ -3,6 +3,8 @@ import RutaAprendizaje from "../models/RutaAprendizaje.js";
 import Puesto from "../models/Puesto.js";
 import Curso from "../models/Curso.js";
 import "../models/Empresa.js";
+import "../models/Competencia.js";
+import { sugerirCatalogoParaPuesto } from "../services/ia.service.js";
 
 const esIdValido = (id) =>
   typeof id === "string" && mongoose.isObjectIdOrHexString(id);
@@ -326,6 +328,94 @@ export const obtenerOpciones = async (req, res) => {
     ]);
 
     return res.json({ data: { puestos, cursos } });
+  } catch (error) {
+    return responderError(res, error);
+  }
+};
+const normalizarTitulo = (titulo) =>
+  titulo
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+
+export const sugerirCursos = async (req, res) => {
+  const { puestoId } = req.params;
+
+  if (!esIdValido(puestoId)) {
+    return res.status(400).json({
+      message: "Selecciona un puesto válido.",
+    });
+  }
+
+  try {
+    const puesto = await Puesto.findOne({
+      _id: puestoId,
+      ...filtroPuestos(req.user),
+    })
+      .select("titulo descripcion requisitos competencias empresa")
+      .populate("competencias", "nombre descripcion")
+      .lean();
+
+    if (!puesto) {
+      return res.status(404).json({
+        message: "El puesto seleccionado no está disponible.",
+      });
+    }
+
+    const cursosExistentes = await Curso.find({
+      estado: "PUBLICADO",
+      ...cursosCompatibles(puesto.empresa),
+    })
+      .select("titulo competencia -_id")
+      .lean();
+
+    const competencias = (puesto.competencias ?? []).map((competencia) => ({
+      id: String(competencia._id),
+      nombre: competencia.nombre,
+      descripcion: competencia.descripcion,
+    }));
+
+    let propuestas;
+
+    try {
+      propuestas = await sugerirCatalogoParaPuesto({
+        puesto: {
+          titulo: puesto.titulo,
+          descripcion: puesto.descripcion,
+          requisitos: puesto.requisitos,
+          competencias,
+        },
+        cursosExistentes: cursosExistentes.slice(0, 100),
+      });
+    } catch (error) {
+      console.warn("Error al generar sugerencias de cursos:", error.message);
+
+      return res.status(503).json({
+        message:
+          "La IA no pudo generar cursos. Puedes reintentar o usar el catálogo existente.",
+      });
+    }
+
+    const titulos = new Set(
+      cursosExistentes.map((curso) => normalizarTitulo(curso.titulo)),
+    );
+    const competenciasValidas = new Set(competencias.map(({ id }) => id));
+
+    const data = propuestas.filter(({ titulo, competenciaId }) => {
+      const tituloNormalizado = normalizarTitulo(titulo);
+
+      if (titulos.has(tituloNormalizado)) return false;
+
+      if (competenciaId !== null && !competenciasValidas.has(competenciaId)) {
+        return false;
+      }
+
+      titulos.add(tituloNormalizado);
+      return true;
+    });
+
+    return res.json({ data });
   } catch (error) {
     return responderError(res, error);
   }

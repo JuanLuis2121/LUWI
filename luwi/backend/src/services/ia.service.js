@@ -1,5 +1,7 @@
 import { getOpenAI } from "../config/openai.js";
 import { z } from "zod";
+import { NIVELES } from "../models/Curso.js";
+import { cursoValidator } from "../validators/curso.validator.js";
 
 // Gemini a veces envuelve el JSON en un bloque ```json ... ``` aunque se le pida que no.
 // Se quita ese envoltorio antes de leerlo, para no perder una respuesta válida.
@@ -237,4 +239,75 @@ export async function proponerCapacitacion({ puesto, brechas, cursos }) {
   const idsCatalogo = new Set(cursos.map(({ id }) => String(id)));
 
   return propuesta.filter(({ curso }) => idsCatalogo.has(curso));
+}
+
+export const cursoSugeridoSchema = cursoValidator
+  .pick({
+    titulo: true,
+    descripcion: true,
+    competencia: true,
+  })
+  .extend({
+    competenciaId: z.string().nullable(),
+    nivel: z.enum(NIVELES),
+    duracionHoras: z.number().min(0.5).max(8),
+    unidades: z
+      .array(
+        z.object({
+          titulo: z.string().trim().min(3).max(150),
+          contenido: z.string().trim().min(120).max(4000),
+        }),
+      )
+      .length(2),
+  });
+
+// Genera cursos cortos para un puesto, evitando los cursos existentes.
+export async function sugerirCatalogoParaPuesto({ puesto, cursosExistentes }) {
+  const respuesta = await getOpenAI().chat.completions.create(
+    {
+      model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+      messages: [
+        {
+          role: "system",
+          content: `
+            Genera entre tres y cinco cursos cortos en español para el puesto
+            recibido. Usa su título, descripción, requisitos y competencias.
+            Evita repetir los cursos existentes.
+
+            Devuelve únicamente un arreglo JSON. Cada curso debe incluir:
+            titulo, descripcion, competencia, competenciaId, nivel,
+            duracionHoras y unidades.
+
+            La competencia debe tener entre 2 y 60 caracteres. En competenciaId,
+            usa un ID exacto de las competencias del puesto o null si ninguna
+            corresponde. El nivel debe ser básico, intermedio o avanzado.
+            La duración debe ser un número entre 0.5 y 8 horas.
+
+            Cada curso debe tener exactamente dos unidades con titulo y
+            contenido. La primera es una lección con explicación y ejemplo.
+            La segunda es una práctica con instrucciones y criterios de revisión.
+            Cada contenido debe tener entre 120 y 4000 caracteres.
+            Evita inventar enlaces o certificaciones.
+          `,
+        },
+        {
+          role: "user",
+          content: JSON.stringify({ puesto, cursosExistentes }),
+        },
+      ],
+    },
+    { maxRetries: 1, timeout: 15000 },
+  );
+
+  const opcion = respuesta.choices?.[0];
+
+  if (opcion?.finish_reason !== "stop") {
+    throw new Error("La generación del catálogo quedó incompleta.");
+  }
+
+  return z
+    .array(cursoSugeridoSchema)
+    .min(3)
+    .max(5)
+    .parse(leerJSON(opcion.message?.content));
 }
